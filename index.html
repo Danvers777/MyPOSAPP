@@ -6663,7 +6663,7 @@ main,#dayRidePageHost,.dayride-page,.dayride-page.is-active{
   shortcuts.innerHTML=`<button type="button" class="dayride-shortcut" onclick="dayRideNavigate('wallet')"><i class="fa-solid fa-wallet"></i><span>Kantong Saldo</span></button><button type="button" class="dayride-shortcut" onclick="dayRideNavigate('reports')"><i class="fa-solid fa-chart-pie"></i><span>Pendapatan &amp; Rekap</span></button>`;
   home.appendChild(shortcuts);home.appendChild(historySection);wallet.appendChild(walletSection);reports.appendChild(incomeSection);reports.appendChild(summarySection);
   reports.insertAdjacentHTML('afterbegin', `<button type="button" onclick="dayRideNavigate('fuel')" class="dayride-fuel-shortcut w-full mb-3 rounded-xl font-bold text-sm p-3"><i class="fa-solid fa-gas-pump mr-2"></i>Buka Riwayat Aktivitas Bahan Bakar Sepanjang Masa</button>`);
-  fuel.innerHTML += `<section class="fresh-card rounded-2xl p-4 space-y-3"><div class="flex items-center justify-between"><div><h3 class="font-extrabold text-sm"><i class="fa-solid fa-gas-pump text-amber-400 mr-1"></i>Ringkasan Sepanjang Masa</h3><p class="text-xs opacity-60">SEMUA RIWAYAT · Dari pengisian pertama hingga terbaru</p></div><span id="drFuelCount" class="text-xs text-cyan-300">0 catatan</span></div><div class="grid grid-cols-2 gap-2"><div class="rounded-xl p-3 bg-slate-900/50"><small>Total biaya</small><div id="drFuelCost" class="font-extrabold text-amber-300">Rp 0</div></div><div class="rounded-xl p-3 bg-slate-900/50"><small>Total liter</small><div id="drFuelLiters" class="font-extrabold">0 L</div></div></div><div class="grid grid-cols-2 gap-2"><input id="drFuelFilter" type="search" placeholder="Cari BBM / SPBU" class="rounded-lg p-2 bg-slate-900 border border-slate-700 text-sm"><select id="drFuelYear" class="rounded-lg p-2 bg-slate-900 border border-slate-700 text-sm"><option value="all">Semua tahun</option></select></div><div id="drFuelHistory" class="space-y-2"><p class="text-center opacity-60 text-xs py-4">Belum ada aktivitas BBM.</p></div></section><section class="fresh-card rounded-2xl p-4 mt-3 space-y-3"><h3 id="drFuelFormTitle" class="font-extrabold text-sm">Tambah aktivitas pengisian</h3><div class="grid grid-cols-2 gap-2"><label class="text-xs">Tanggal &amp; jam<input id="drFuelDate" type="datetime-local" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"></label><label class="text-xs">Odometer (KM)<input id="drFuelOdo" type="number" min="0" step="0.1" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="KM"></label><label class="text-xs">Total biaya (Rp)<input id="drFuelAmount" type="number" min="1" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Rupiah"></label><label class="text-xs">Harga/liter (Rp)<input id="drFuelPrice" type="number" min="1" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Rupiah/L"></label><label class="text-xs">Volume (liter)<input id="drFuelVolume" type="number" min="0.001" step="0.001" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Liter"></label><label class="text-xs">Jenis BBM<select id="drFuelType" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"><option>Pertalite</option><option>Pertamax</option><option>Pertamax Turbo</option><option>Solar</option><option>Lainnya</option></select></label><label class="text-xs col-span-2">SPBU / lokasi<input id="drFuelStation" type="text" maxlength="120" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Nama SPBU atau lokasi"></label><label class="text-xs col-span-2">Catatan<textarea id="drFuelNote" rows="2" maxlength="500" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Catatan tambahan"></textarea></label></div><label class="flex items-center gap-2 text-xs"><input id="drFuelFull" type="checkbox"> Pengisian sampai penuh (full tank)</label><button id="drFuelSaveBtn" type="button" onclick="dayRideFuelSaveV30()" class="dayride-fuel-save w-full rounded-xl py-3 font-bold">Simpan aktivitas BBM</button><button id="drFuelCancelEdit" type="button" onclick="dayRideFuelCancelEditV35()" hidden class="w-full rounded-xl py-2 font-semibold">Batal edit</button><p id="drFuelMsg" class="text-xs opacity-70"></p></section>`;
+  fuel.innerHTML += `<section class="fresh-card rounded-2xl p-4 space-y-3"><div class="flex items-center justify-between"><div><h3 class="font-extrabold text-sm"><i class="fa-solid fa-gas-pump text-amber-400 mr-1"></i>Ringkasan Sepanjang Masa</h3><p class="text-xs opacity-60">SEMUA RIWAYAT · Dari pengisian pertama hingga terbaru</p></div><span id="drFuelCount" class="text-xs text-cyan-300">0 catatan</span></div><div class="grid grid-cols-2 gap-2"><div class="rounded-xl p-3 bg-slate-900/50"><small>Total biaya</small><div id="drFuelCost" class="font-extrabold text-amber-300">Rp 0</div></div><div class="rounded-xl p-3 bg-slate-900/50"><small>Total liter</small><div id="drFuelLiters" class="font-extrabold">0 L</div></div></div><div class="grid grid-cols-2 gap-2"><input id="drFuelFilter" type="search" placeholder="Cari BBM / SPBU" class="rounded-lg p-2 bg-slate-900 border border-slate-700 text-sm"><select id="drFuelYear" class="rounded-lg p-2 bg-slate-900 border border-slate-700 text-sm"><option value="all">Semua tahun</option></select></div><div id="drFuelHistory" class="space-y-2"><p class="text-center opacity-60 text-xs py-4">Belum ada aktivitas BBM.</p></div></section><section class="fresh-card rounded-2xl p-4 mt-3 space-y-3"><h3 id="drFuelFormTitle" class="font-extrabold text-sm">Tambah aktivitas pengisian</h3><div class="grid grid-cols-2 gap-2"><label class="text-xs">Tanggal &amp; jam<input id="drFuelDate" type="datetime-local" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"></label><label class="text-xs">Odometer (KM)<input id="drFuelOdo" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this)" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="KM"></label><label class="text-xs">Total biaya (Rp)<input id="drFuelAmount" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this)" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Rupiah"></label><label class="text-xs">Harga/liter (Rp)<input id="drFuelPrice" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this)" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Rupiah/L"></label><label class="text-xs">Volume (liter)<input id="drFuelVolume" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="formatFuelDecimalV36(this)" onkeyup="formatFuelDecimalV36(this)" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Liter"></label><label class="text-xs">Jenis BBM<select id="drFuelType" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"><option>Pertalite</option><option>Pertamax</option><option>Pertamax Turbo</option><option>Solar</option><option>Lainnya</option></select></label><label class="text-xs col-span-2">SPBU / lokasi<input id="drFuelStation" type="text" maxlength="120" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Nama SPBU atau lokasi"></label><label class="text-xs col-span-2">Catatan<textarea id="drFuelNote" rows="2" maxlength="500" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Catatan tambahan"></textarea></label></div><label class="flex items-center gap-2 text-xs"><input id="drFuelFull" type="checkbox"> Pengisian sampai penuh (full tank)</label><button id="drFuelSaveBtn" type="button" onclick="dayRideFuelSaveV30()" class="dayride-fuel-save w-full rounded-xl py-3 font-bold">Simpan aktivitas BBM</button><button id="drFuelCancelEdit" type="button" onclick="dayRideFuelCancelEditV35()" hidden class="w-full rounded-xl py-2 font-semibold">Batal edit</button><p id="drFuelMsg" class="text-xs opacity-70"></p></section>`;
   main.replaceChildren(host);
   window.dayRideNavigate=function(id){
     const target=host.querySelector('[data-page="'+id+'"]');if(!target)return;
@@ -7462,7 +7462,7 @@ async function dayRideRunResilienceTest() {
 }
 </script>
 
-<style id="dayRideFuelHistoryCompactV35">
+<style id="dayRideFuelHistoryCompactV36">
 #dayRidePageHost [data-page="fuel"] .dayride-fuel-record{
  background:var(--dr-surface-soft,var(--dr-surface,#1e293b)) !important;
  border-color:var(--dr-border,rgba(148,163,184,.35)) !important;
@@ -7544,6 +7544,22 @@ async function dayRideRunResilienceTest() {
   if(changed){try{write(rows);console.info('Riwayat BBM lama diimpor:',rows.length)}catch(e){console.error('Migrasi BBM gagal disimpan:',e)}}
  }
  let editingFuelId=null;
+ function fuelIntegerValue(id){return parseFormattedNumber($(id).value)}
+ function fuelDecimalValue(id){
+  const raw=String($(id).value??'').trim().replace(/\./g,'').replace(',','.').replace(/[^0-9.]/g,'');
+  const n=Number(raw);return Number.isFinite(n)?n:0;
+ }
+ window.formatFuelDecimalV36=function(el){
+  if(!el)return;
+  let raw=String(el.value??'').replace(/[^0-9, .]/g,'').replace(/\s/g,'');
+  const comma=raw.indexOf(',');
+  let whole=comma>=0?raw.slice(0,comma):raw;
+  let fraction=comma>=0?raw.slice(comma+1).replace(/,/g,'') : '';
+  whole=whole.replace(/\./g,'').replace(/\D/g,'');
+  if(!whole&&!fraction){el.value='';return;}
+  const n=whole?Number(whole):0;
+  el.value=n.toLocaleString('id-ID')+(comma>=0?','+fraction:'');
+ };
  function localDateValue(iso){
   const d=new Date(iso);if(!Number.isFinite(d.getTime()))return '';
   const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);
@@ -7582,11 +7598,11 @@ async function dayRideRunResilienceTest() {
   const item=read().find(x=>String(x.id)===String(id));if(!item)return;
   editingFuelId=String(id);
   $('drFuelDate').value=localDateValue(item.date);
-  $('drFuelOdo').value=item.odo||'';
-  $('drFuelAmount').value=item.amount||'';
-  $('drFuelPrice').value=item.price||'';
-  $('drFuelVolume').value=item.liters||'';
-  $('drFuelType').value=item.type||'Pertalite';
+  $('drFuelOdo').value=item.odo?Number(item.odo).toLocaleString('id-ID'):'';
+  $('drFuelAmount').value=item.amount?Number(item.amount).toLocaleString('id-ID'):'';
+  $('drFuelPrice').value=item.price?Number(item.price).toLocaleString('id-ID'):'';
+  $('drFuelVolume').value=String(item.liters??'').replace('.',',');formatFuelDecimalV36($('drFuelVolume'));
+  const typeValue=item.type||'Pertalite';if(!Array.from($('drFuelType').options).some(o=>o.value===typeValue)){const opt=document.createElement('option');opt.value=typeValue;opt.textContent=typeValue;$('drFuelType').appendChild(opt)}$('drFuelType').value=typeValue;
   $('drFuelStation').value=item.station||'';
   $('drFuelNote').value=item.note||'';
   $('drFuelFull').checked=!!item.full;
@@ -7598,9 +7614,9 @@ async function dayRideRunResilienceTest() {
   editingFuelId=null;clearForm();setEditMode(false);$('drFuelMsg').textContent='Edit dibatalkan.';
  };
  window.dayRideFuelSaveV30=function(){
-  const date=$('drFuelDate').value,amount=Number($('drFuelAmount').value),price=Number($('drFuelPrice').value),liters=Number($('drFuelVolume').value);
+  const date=$('drFuelDate').value,amount=fuelIntegerValue('drFuelAmount'),price=fuelIntegerValue('drFuelPrice'),liters=fuelDecimalValue('drFuelVolume');
   if(!date||amount<=0||price<=0||liters<=0){$('drFuelMsg').textContent='Lengkapi tanggal, biaya, harga/liter, dan volume.';return}
-  const item={date:new Date(date).toISOString(),odo:Number($('drFuelOdo').value)||0,amount,price,liters,type:$('drFuelType').value,station:$('drFuelStation').value.trim(),note:$('drFuelNote').value.trim(),full:$('drFuelFull').checked};
+  const item={date:new Date(date).toISOString(),odo:fuelIntegerValue('drFuelOdo')||0,amount,price,liters,type:$('drFuelType').value,station:$('drFuelStation').value.trim(),note:$('drFuelNote').value.trim(),full:$('drFuelFull').checked};
   try{
    const rows=read();
    if(editingFuelId!==null){
