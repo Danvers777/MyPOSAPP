@@ -1631,13 +1631,7 @@ body { overscroll-behavior-y:contain; }
                         <select id="expCategory" onchange="updateExpenseCategoryFields()" class="custom-select w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-rose-500">
                             <option value="Bensin">Bensin</option>
                             <option value="Makan & Minum">Makan & Minum</option>
-                            <option value="Ganti Oli Mesin">Ganti Oli Mesin</option>
-                            <option value="Ganti Oli Gardan">Ganti Oli Gardan</option>
-                            <option value="Servis Rutin / Tune-up">Servis Rutin / Tune-up</option>
-                            <option value="Ganti Ban / Tambal Ban">Ganti Ban / Tambal Ban</option>
-                            <option value="Sparepart & Perbaikan">Sparepart & Perbaikan</option>
                             <option value="Parkir & Tol">Parkir & Tol</option>
-                            <option value="Cuci Motor">Cuci Motor</option>
                             <option value="Biaya Admin / Transfer">Biaya Admin / Transfer</option>
                             <option value="Lain-lain">Lain-lain</option>
                         </select>
@@ -1709,23 +1703,10 @@ body { overscroll-behavior-y:contain; }
                     <p class="text-[9px] text-slate-500 mt-1">Centang hanya jika tangki benar-benar diisi sampai penuh. Pengisian sebagian tetap dihitung sebagai liter tambahan.</p>
                 </div>
 
-                <!-- Field Perawatan Motor & Odometer -->
-                <div id="maintenanceSection" class="bg-slate-950 border border-cyan-500/30 rounded-xl p-2.5 space-y-1.5">
-                    <label class="block text-[11px] font-semibold text-cyan-400">Odometer (KM) & Efisiensi</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block text-[10px] text-slate-400">KM Saat Ini</label>
-                            <input type="text" id="expOdometer" value="0" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this); calculateFuelEfficiency();" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] text-slate-400">Target KM Berikutnya</label>
-                            <input type="text" id="expNextServiceKm" value="0" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this)" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white">
-                        </div>
-                    </div>
-                    <div id="fuelEfficiencyBadge" class="bg-slate-900 px-2 py-1 rounded-lg border border-slate-800 flex justify-between items-center text-[10px] font-mono hidden">
-                        <span class="text-slate-400">Efisiensi:</span>
-                        <span class="font-bold text-emerald-400" id="fuelEfficiencyResult">0 KM/Liter (Rp 0 / KM)</span>
-                    </div>
+                <div class="hidden" aria-hidden="true">
+                    <input type="hidden" id="expOdometer" value="0">
+                    <input type="hidden" id="expNextServiceKm" value="0">
+                    <span id="fuelEfficiencyBadge" class="hidden"></span><span id="fuelEfficiencyResult">0</span>
                 </div>
 
                 <!-- Input Tanggal & Catatan -->
@@ -2055,16 +2036,11 @@ body { overscroll-behavior-y:contain; }
                             <option value="Maxim">Maxim</option>
                             <option value="Privat">Privat / Offline</option>
                         </optgroup>
-                        <optgroup label="Kategori Pengeluaran & Perawatan">
+                        <optgroup label="Kategori Pengeluaran">
                             <option value="Bensin">Bensin</option>
+                            <option value="Perawatan Motor">Perawatan Motor</option>
                             <option value="Makan & Minum">Makan & Minum</option>
-                            <option value="Ganti Oli Mesin">Ganti Oli Mesin</option>
-                            <option value="Ganti Oli Gardan">Ganti Oli Gardan</option>
-                            <option value="Servis Rutin / Tune-up">Servis Rutin / Tune-up</option>
-                            <option value="Ganti Ban / Tambal Ban">Ganti Ban / Tambal Ban</option>
-                            <option value="Sparepart & Perbaikan">Sparepart & Perbaikan</option>
                             <option value="Parkir & Tol">Parkir & Tol</option>
-                            <option value="Cuci Motor">Cuci Motor</option>
                             <option value="Biaya Admin / Transfer">Biaya Admin / Transfer</option>
                             <option value="Lain-lain">Lain-lain</option>
                         </optgroup>
@@ -2159,19 +2135,9 @@ body { overscroll-behavior-y:contain; }
                 </div>
             </div>
 
-            <!-- Field Perawatan Motor (Dinamis di Edit Modal) -->
-            <div id="editMaintenanceSection" class="bg-slate-950 border border-cyan-500/30 rounded-xl p-2.5 hidden space-y-1.5">
-                <label class="block text-[11px] font-semibold text-cyan-400">Catat Odometer (KM)</label>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-[10px] text-slate-400">KM Saat Ini</label>
-                        <input type="text" id="editOdometer" value="0" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this)" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] text-slate-400">Target KM Berikutnya</label>
-                        <input type="text" id="editNextServiceKm" value="0" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white">
-                    </div>
-                </div>
+            <div class="hidden" aria-hidden="true">
+                <input type="hidden" id="editOdometer" value="0">
+                <input type="hidden" id="editNextServiceKm" value="0">
             </div>
 
             <!-- Input Tanggal & Catatan -->
@@ -2536,9 +2502,11 @@ body { overscroll-behavior-y:contain; }
         let transactions = [];
         let walletLogs = [];
         let recapLogs = [];
-        // Bridge untuk kalkulator pecahan tunai yang berada di script terpisah.
-        window.wallets = wallets;
-        window.walletConfigs = walletConfigs;
+        // Bridge live untuk modul tambahan (termasuk Bike Maintenance Center).
+        // Getter/setter menjaga referensi tetap benar walau data diganti saat loadLocalStorage.
+        Object.defineProperty(window, 'wallets', { configurable: true, get: () => wallets, set: v => { if (v && typeof v === 'object') wallets = v; } });
+        Object.defineProperty(window, 'walletConfigs', { configurable: true, get: () => walletConfigs, set: v => { if (v && typeof v === 'object') walletConfigs = v; } });
+        Object.defineProperty(window, 'transactions', { configurable: true, get: () => transactions, set: v => { if (Array.isArray(v)) transactions = v; } });
 
         let currentType = 'income';
         let activeAdjustWalletKey = '';
@@ -3593,24 +3561,7 @@ body { overscroll-behavior-y:contain; }
         function updateExpenseCategoryFields() {
             const cat = document.getElementById('expCategory').value;
             const fuelSection = document.getElementById('fuelCalcSection');
-            const maintenanceSection = document.getElementById('maintenanceSection');
-
-            if (cat === 'Bensin') {
-                fuelSection.classList.remove('hidden');
-            } else {
-                fuelSection.classList.add('hidden');
-            }
-
-            const maintenanceCategories = [
-                'Ganti Oli Mesin', 'Ganti Oli Gardan', 'Servis Rutin / Tune-up', 
-                'Ganti Ban / Tambal Ban', 'Sparepart & Perbaikan', 'Cuci Motor', 'Bensin', 'Parkir & Tol'
-            ];
-            
-            if (maintenanceCategories.includes(cat)) {
-                maintenanceSection.classList.remove('hidden');
-            } else {
-                maintenanceSection.classList.add('hidden');
-            }
+            if (fuelSection) fuelSection.classList.toggle('hidden', cat !== 'Bensin');
         }
 
         function calculateFuelLiters() {
@@ -3746,13 +3697,12 @@ body { overscroll-behavior-y:contain; }
             const incGridSec = document.getElementById('editIncomeGridSection');
             const expSingleSec = document.getElementById('editExpenseSingleAmountSection');
             const fuelSec = document.getElementById('editFuelCalcSection');
-            const maintSec = document.getElementById('editMaintenanceSection');
 
             if (isIncome) {
                 incGridSec.classList.remove('hidden');
                 expSingleSec.classList.add('hidden');
                 fuelSec.classList.add('hidden');
-                maintSec.classList.add('hidden');
+                
             } else {
                 incGridSec.classList.add('hidden');
                 expSingleSec.classList.remove('hidden');
@@ -3763,16 +3713,8 @@ body { overscroll-behavior-y:contain; }
                     fuelSec.classList.add('hidden');
                 }
 
-                const maintenanceCategories = [
-                    'Ganti Oli Mesin', 'Ganti Oli Gardan', 'Servis Rutin / Tune-up', 
-                    'Ganti Ban / Tambal Ban', 'Sparepart & Perbaikan', 'Cuci Motor', 'Bensin', 'Parkir & Tol'
-                ];
+                // Detail perawatan motor kini dicatat melalui Bike Maintenance Center.
 
-                if (maintenanceCategories.includes(cat)) {
-                    maintSec.classList.remove('hidden');
-                } else {
-                    maintSec.classList.add('hidden');
-                }
             }
         }
 
@@ -3997,8 +3939,8 @@ body { overscroll-behavior-y:contain; }
                 const finalAmt = amount > 0 ? amount : totalPrice;
                 if (finalAmt <= 0) { alert('Masukkan nominal pengeluaran terlebih dahulu.'); return false; }
 
-                const odometer = parseFormattedNumber(document.getElementById('expOdometer').value);
-                const nextKm = parseFormattedNumber(document.getElementById('expNextServiceKm').value);
+                const odometer = 0; // Odometer perawatan dicatat di Bike Maintenance Center.
+                const nextKm = 0; // Jadwal servis dikelola di Bike Maintenance Center.
                 const fuelPrice = parseFormattedNumber(document.getElementById('expFuelPricePerLiter').value);
 
                 let fuelEfficiency = 0;
@@ -4133,7 +4075,7 @@ body { overscroll-behavior-y:contain; }
                 if (filterType === 'expense' && t.type !== 'expense') return false;
                 if (filterType === 'maintenance') {
                     if (t.type !== 'expense') return false;
-                    if (!['Ganti Oli Mesin', 'Ganti Oli Gardan', 'Servis Rutin / Tune-up', 'Ganti Ban / Tambal Ban', 'Sparepart & Perbaikan', 'Cuci Motor', 'Bensin'].includes(t.category)) return false;
+                    if (!['Perawatan Motor', 'Ganti Oli Mesin', 'Ganti Oli Gardan', 'Servis Rutin / Tune-up', 'Ganti Ban / Tambal Ban', 'Sparepart & Perbaikan', 'Cuci Motor', 'Bensin'].includes(t.category)) return false;
                 }
                 if (filterPlatform !== 'all') {
                     if (t.type === 'income' && t.platform !== filterPlatform) return false;
@@ -4354,8 +4296,8 @@ body { overscroll-behavior-y:contain; }
             const newNote = document.getElementById('editTxNote').value;
             const newDateTime = document.getElementById('editTxDateTime').value;
 
-            const newOd = parseFormattedNumber(document.getElementById('editOdometer').value);
-            const newNextKm = parseFormattedNumber(document.getElementById('editNextServiceKm').value);
+            const newOd = Number(tx.odometer)||0;
+            const newNextKm = Number(tx.nextKm)||0;
             const newFuelPrice = parseFormattedNumber(document.getElementById('editFuelPricePerLiter').value);
             const newFullTank = !isIncome && newCat === 'Bensin' && document.getElementById('editFuelFullTank').checked;
 
@@ -5531,6 +5473,10 @@ html[data-dr-theme="black-void"] #walletAdjustmentCalculatorModal [data-wallet-i
 
 
 
+
+
+
+
 </body></html>`;
 
             const printWindow = window.open('', '_blank');
@@ -6631,8 +6577,8 @@ main,#dayRidePageHost,.dayride-page,.dayride-page.is-active{
   <button type="button" class="dayride-bottom-item" data-page-link="reports" onclick="dayRideNavigate('reports')" aria-label="Pendapatan dan Rekap">
     <i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Rekap</span>
   </button>
-  <button type="button" class="dayride-bottom-item" onclick="dayRideOpenQris()" aria-label="QRIS Saya">
-    <i class="fa-solid fa-qrcode" aria-hidden="true"></i><span>QRIS</span>
+  <button type="button" class="dayride-bottom-item" data-page-link="fuel" onclick="dayRideNavigate('fuel')" aria-label="Bike Maintenance Center">
+    <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i><span>Bike Care</span>
   </button>
 </nav>
 <script id="dayRideNavigationLogicV45">
@@ -6654,16 +6600,36 @@ main,#dayRidePageHost,.dayride-page,.dayride-page.is-active{
   const wallet=makePage('wallet','Kantong Saldo Keuangan');
   const reports=makePage('reports','Pendapatan & Rekap');
   const history=makePage('history','Riwayat Transaksi');
-  const fuel=makePage('fuel','Riwayat Aktivitas Bahan Bakar · Sepanjang Masa');
+  const fuel=makePage('fuel','Bike Maintenance Center');
   const fuelDefaultHeading=fuel.querySelector('.dayride-page-heading');
   if(fuelDefaultHeading)fuelDefaultHeading.remove();
-  fuel.insertAdjacentHTML('afterbegin', `<div class="dayride-fuel-page-heading"><button type="button" class="dayride-fuel-back" onclick="dayRideNavigate('reports')"><i class="fa-solid fa-arrow-left"></i><span>Kembali</span></button><h2>RIWAYAT AKTIVITAS BAHAN BAKAR · SEPANJANG MASA</h2></div>`);
+  fuel.insertAdjacentHTML('afterbegin', `<div class="dayride-fuel-page-heading"><button type="button" class="dayride-fuel-back" onclick="dayRideNavigate('reports')"><i class="fa-solid fa-arrow-left"></i><span>Kembali</span></button><h2>BIKE MAINTENANCE CENTER</h2></div>`);
   home.appendChild(balanceSection);
   const shortcuts=document.createElement('div');shortcuts.className='dayride-home-shortcuts';
   shortcuts.innerHTML=`<button type="button" class="dayride-shortcut" onclick="dayRideNavigate('wallet')"><i class="fa-solid fa-wallet"></i><span>Kantong Saldo</span></button><button type="button" class="dayride-shortcut" onclick="dayRideNavigate('reports')"><i class="fa-solid fa-chart-pie"></i><span>Pendapatan &amp; Rekap</span></button>`;
   home.appendChild(shortcuts);home.appendChild(historySection);wallet.appendChild(walletSection);reports.appendChild(incomeSection);reports.appendChild(summarySection);
-  reports.insertAdjacentHTML('afterbegin', `<button type="button" onclick="dayRideNavigate('fuel')" class="dayride-fuel-shortcut w-full mb-3 rounded-xl font-bold text-sm p-3"><i class="fa-solid fa-gas-pump mr-2"></i>Buka Riwayat Aktivitas Bahan Bakar Sepanjang Masa</button>`);
-  fuel.innerHTML += `<section class="fresh-card rounded-2xl p-4 space-y-3"><div class="flex items-center justify-between"><div><h3 class="font-extrabold text-sm"><i class="fa-solid fa-gas-pump text-amber-400 mr-1"></i>Ringkasan Sepanjang Masa</h3><p class="text-xs opacity-60">SEMUA RIWAYAT · Dari pengisian pertama hingga terbaru</p></div><span id="drFuelCount" class="text-xs text-cyan-300">0 catatan</span></div><div class="grid grid-cols-2 gap-2"><div class="rounded-xl p-3 bg-slate-900/50"><small>Total biaya</small><div id="drFuelCost" class="font-extrabold text-amber-300">Rp 0</div></div><div class="rounded-xl p-3 bg-slate-900/50"><small>Total liter</small><div id="drFuelLiters" class="font-extrabold">0 L</div></div></div><div class="grid grid-cols-2 gap-2"><input id="drFuelFilter" type="search" placeholder="Cari BBM / SPBU" class="rounded-lg p-2 bg-slate-900 border border-slate-700 text-sm"><select id="drFuelYear" class="rounded-lg p-2 bg-slate-900 border border-slate-700 text-sm"><option value="all">Semua tahun</option></select></div><div id="drFuelHistory" class="space-y-2"><p class="text-center opacity-60 text-xs py-4">Belum ada aktivitas BBM.</p></div></section><section class="fresh-card rounded-2xl p-4 mt-3 space-y-3"><h3 id="drFuelFormTitle" class="font-extrabold text-sm">Tambah aktivitas pengisian</h3><div class="grid grid-cols-2 gap-2"><label class="text-xs">Tanggal &amp; jam<input id="drFuelDate" type="datetime-local" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"></label><label class="text-xs">Odometer (KM)<input id="drFuelOdo" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this)" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="KM"></label><label class="text-xs">Total biaya (Rp)<input id="drFuelAmount" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this)" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Rupiah"></label><label class="text-xs">Harga/liter (Rp)<input id="drFuelPrice" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this)" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Rupiah/L"></label><label class="text-xs">Volume (liter)<input id="drFuelVolume" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="formatFuelDecimalV36(this)" onkeyup="formatFuelDecimalV36(this)" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Liter"></label><label class="text-xs">Jenis BBM<select id="drFuelType" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"><option>Pertalite</option><option>Pertamax</option><option>Pertamax Turbo</option><option>Solar</option><option>Lainnya</option></select></label><label class="text-xs col-span-2">SPBU / lokasi<input id="drFuelStation" type="text" maxlength="120" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Nama SPBU atau lokasi"></label><label class="text-xs col-span-2">Catatan<textarea id="drFuelNote" rows="2" maxlength="500" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Catatan tambahan"></textarea></label></div><label class="flex items-center gap-2 text-xs"><input id="drFuelFull" type="checkbox"> Pengisian sampai penuh (full tank)</label><button id="drFuelSaveBtn" type="button" onclick="dayRideFuelSaveV30()" class="dayride-fuel-save w-full rounded-xl py-3 font-bold">Simpan aktivitas BBM</button><button id="drFuelCancelEdit" type="button" onclick="dayRideFuelCancelEditV35()" hidden class="w-full rounded-xl py-2 font-semibold">Batal edit</button><p id="drFuelMsg" class="text-xs opacity-70"></p></section>`;
+  fuel.innerHTML += `<section class="fresh-card rounded-2xl p-4 space-y-3" id="bikeMaintenanceWorkspace">
+    <div class="flex items-center justify-between gap-2"><div><h3 class="font-extrabold text-sm"><i class="fa-solid fa-screwdriver-wrench mr-1"></i>Perawatan Motor</h3><p class="text-xs opacity-65">Catatan servis, penggantian komponen, dan biaya perawatan</p></div><span id="bikeMaintenanceCount" class="text-xs opacity-70">0 catatan</span></div>
+    <div class="grid grid-cols-2 gap-2"><div class="rounded-xl p-3 bg-slate-900/40"><small>Total biaya perawatan</small><b id="bikeMaintenanceTotal" class="block text-sm">Rp 0</b></div><div class="rounded-xl p-3 bg-slate-900/40"><small>Odometer terakhir</small><b id="bikeMaintenanceLastOdo" class="block text-sm">—</b></div></div>
+    <div id="bikeMaintenanceHistory" class="space-y-2"><p class="text-center text-xs opacity-60 py-3">Belum ada catatan perawatan.</p></div>
+  </section>
+  <section class="fresh-card rounded-2xl p-4 mt-3 space-y-3" id="bikeMaintenanceForm">
+    <h3 class="font-extrabold text-sm">Catat Perawatan Motor</h3>
+    <div class="grid grid-cols-2 gap-2">
+      <label class="text-xs">Tanggal &amp; jam<input id="bikeMaintDate" type="datetime-local" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"></label>
+      <label class="text-xs">Jenis perawatan<select id="bikeMaintType" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"><option>Ganti Oli Mesin</option><option>Ganti Oli Gardan</option><option>Servis Rutin / Tune-up</option><option>Ganti Ban / Tambal Ban</option><option>Sparepart &amp; Perbaikan</option><option>Cuci Motor</option><option>Aki &amp; Kelistrikan</option><option>CVT / Transmisi</option><option>Rem</option><option>Lainnya</option></select></label>
+      <label class="text-xs">Odometer (KM)<input id="bikeMaintOdo" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this)" placeholder="Contoh: 125.000" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"></label>
+      <label class="text-xs">Biaya (Rp)<input id="bikeMaintAmount" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this)" placeholder="Nominal biaya" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"></label>
+      <label class="text-xs col-span-2">Sumber dana / potong dari kantong<select id="bikeMaintWallet" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"></select></label>
+      <label class="text-xs col-span-2">Bengkel / toko / lokasi<input id="bikeMaintShop" maxlength="120" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Nama bengkel atau toko"></label>
+      <label class="text-xs">Jadwal berikutnya (KM)<input id="bikeMaintNextOdo" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this)" placeholder="Opsional" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"></label>
+      <label class="text-xs">Tanggal berikutnya<input id="bikeMaintNextDate" type="date" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"></label>
+      <label class="text-xs col-span-2">Detail pekerjaan / komponen<textarea id="bikeMaintDetails" rows="2" maxlength="600" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Contoh: oli mesin 0,8 L, kampas rem depan..."></textarea></label>
+      <label class="text-xs col-span-2">Catatan<textarea id="bikeMaintNote" rows="2" maxlength="500" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Keluhan, kondisi motor, garansi, dll."></textarea></label>
+    </div>
+    <button type="button" id="drBikeMaintSaveBtn" onclick="dayRideSaveBikeMaintenanceV37()" class="w-full rounded-xl py-3 font-bold">Simpan Catatan Perawatan</button><p id="bikeMaintMsg" class="text-xs opacity-70"></p>
+  </section>`;
+  fuel.innerHTML += `<section class="fresh-card rounded-2xl p-4 space-y-3"><div class="flex items-center justify-between"><div><h3 class="font-extrabold text-sm"><i class="fa-solid fa-gas-pump text-amber-400 mr-1"></i>Ringkasan Sepanjang Masa</h3><p class="text-xs opacity-60">SEMUA RIWAYAT · Dari pengisian pertama hingga terbaru</p></div><span id="drFuelCount" class="text-xs text-cyan-300">0 catatan</span></div><div class="grid grid-cols-2 gap-2"><div class="rounded-xl p-3 bg-slate-900/50"><small>Total biaya</small><div id="drFuelCost" class="font-extrabold text-amber-300">Rp 0</div></div><div class="rounded-xl p-3 bg-slate-900/50"><small>Total liter</small><div id="drFuelLiters" class="font-extrabold">0 L</div></div></div><div class="grid grid-cols-2 gap-2"><input id="drFuelFilter" type="search" placeholder="Cari BBM / SPBU" class="rounded-lg p-2 bg-slate-900 border border-slate-700 text-sm"><select id="drFuelYear" class="rounded-lg p-2 bg-slate-900 border border-slate-700 text-sm"><option value="all">Semua tahun</option></select></div><div id="drFuelHistory" class="space-y-2"><p class="text-center opacity-60 text-xs py-4">Belum ada aktivitas BBM.</p></div></section><section class="fresh-card rounded-2xl p-4 mt-3 space-y-3"><h3 id="drFuelFormTitle" class="font-extrabold text-sm">Tambah aktivitas pengisian</h3><div class="grid grid-cols-2 gap-2"><label class="text-xs">Tanggal &amp; jam<input id="drFuelDate" type="datetime-local" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"></label><label class="text-xs">Odometer (KM)<input id="drFuelOdo" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this)" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="KM"></label><label class="text-xs">Total biaya (Rp)<input id="drFuelAmount" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this); dayRideFuelAutoLitersV38()" oninput="dayRideFuelAutoLitersV38()" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Rupiah"></label><label class="text-xs">Harga/liter (Rp)<input id="drFuelPrice" type="text" inputmode="none" data-dayride-calculator="true" onfocus="handleFocus(this)" onblur="handleBlur(this)" onkeyup="formatNumberInput(this); dayRideFuelAutoLitersV38()" oninput="dayRideFuelAutoLitersV38()" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Rupiah/L"></label><label class="text-xs">Volume (liter)<input id="drFuelVolume" type="text" readonly aria-readonly="true" inputmode="none" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Liter"></label><label class="text-xs">Sumber Dana<select id="drFuelWallet" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"></select></label><label class="text-xs">Jenis BBM<select id="drFuelType" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"><option>Pertalite</option><option>Pertamax</option><option>Pertamax Turbo</option><option>Solar</option><option>Lainnya</option></select></label><label class="text-xs col-span-2">SPBU / lokasi<input id="drFuelStation" type="text" maxlength="120" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Nama SPBU atau lokasi"></label><label class="text-xs col-span-2">Catatan<textarea id="drFuelNote" rows="2" maxlength="500" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Catatan tambahan"></textarea></label></div><label class="flex items-center gap-2 text-xs"><input id="drFuelFull" type="checkbox"> Pengisian sampai penuh (full tank)</label><button id="drFuelSaveBtn" type="button" onclick="dayRideFuelSaveV30()" class="dayride-fuel-save w-full rounded-xl py-3 font-bold">Simpan aktivitas BBM</button><button id="drFuelCancelEdit" type="button" onclick="dayRideFuelCancelEditV35()" hidden class="w-full rounded-xl py-2 font-semibold">Batal edit</button><p id="drFuelMsg" class="text-xs opacity-70"></p></section>`;
   main.replaceChildren(host);
   window.dayRideNavigate=function(id){
     const target=host.querySelector('[data-page="'+id+'"]');if(!target)return;
@@ -6858,7 +6824,7 @@ html[data-dr-theme="black-void"] canvas {
     wallet:'Kantong Saldo Keuangan',
     reports:'Pendapatan & Rekap',
     history:'Riwayat Transaksi',
-    fuel:'Riwayat Aktivitas Bahan Bakar · Sepanjang Masa'
+    fuel:'Bike Maintenance Center'
   };
   host.querySelectorAll('.dayride-page').forEach(page => {
     const heading = page.querySelector('.dayride-page-heading');
@@ -7484,6 +7450,377 @@ async function dayRideRunResilienceTest() {
 }
 #dayRidePageHost [data-page="fuel"] #drFuelCancelEdit[hidden]{display:none !important}
 </style>
+
+<style id="dayRideBikeMaintenanceStyleV37">
+#dayRidePageHost [data-page="fuel"] .bike-maint-record{background:var(--dr-surface-soft,var(--dr-surface,#1e293b));border-color:var(--dr-border,rgba(148,163,184,.35));color:var(--dr-text,#f8fafc)}
+#dayRidePageHost [data-page="fuel"] .bike-maint-record summary::-webkit-details-marker{display:none}
+#dayRidePageHost [data-page="fuel"] .bike-maint-record summary{min-height:36px}
+#dayRidePageHost [data-page="fuel"] .bike-maint-record>div{border-color:var(--dr-border,rgba(148,163,184,.35))}
+</style>
+
+<script id="dayRideBikeMaintenanceCenterV37">
+(function(){
+ const $=id=>document.getElementById(id);
+ const money=n=>'Rp '+(Number(n)||0).toLocaleString('id-ID');
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'" :'&#39;'}[c]));
+ function allTx(){
+  try{return typeof getAllKmHistoryTransactions==='function'?getAllKmHistoryTransactions():[]}
+  catch(e){return Array.isArray(window.transactions)?window.transactions:[]}
+ }
+ function maintenanceRows(){
+  return allTx().filter(t=>t&&t.type==='expense'&&(t.maintenanceType||t.category==='Perawatan Motor'))
+   .sort((a,b)=>new Date(b.date)-new Date(a.date));
+ }
+ function fillWallets(){
+  const sel=$('bikeMaintWallet');if(!sel)return;
+  const current=sel.value, configs=window.walletConfigs||{};
+  sel.innerHTML=Object.keys(configs).map(k=>`<option value="${safe(k)}">${safe(configs[k].label||k)}</option>`).join('');
+  if(Object.prototype.hasOwnProperty.call(configs,current))sel.value=current;
+ }
+ function render(){
+  if(!$('bikeMaintenanceHistory'))return;
+  fillWallets();
+  const rows=maintenanceRows();
+  $('bikeMaintenanceCount').textContent=rows.length+' catatan';
+  $('bikeMaintenanceTotal').textContent=money(rows.reduce((n,t)=>n+Number(t.amount||0),0));
+  const odo=rows.find(t=>Number(t.maintenanceOdo||t.odometer)>0);
+  $('bikeMaintenanceLastOdo').textContent=odo?(Number(odo.maintenanceOdo||odo.odometer).toLocaleString('id-ID')+' KM'):'—';
+  if(!rows.length){$('bikeMaintenanceHistory').innerHTML='<p class="text-center text-xs opacity-60 py-3">Belum ada catatan perawatan.</p>';return}
+  const groups={};rows.forEach(t=>{const key=new Date(t.date).toLocaleDateString('id-ID',{month:'long',year:'numeric'});(groups[key]??=[]).push(t)});
+  $('bikeMaintenanceHistory').innerHTML=Object.entries(groups).map(([month,items])=>`<div class="pt-1"><h4 class="text-xs font-bold border-b pb-1 mb-2">${safe(month)}</h4><div class="space-y-1.5">${items.map(t=>`<details class="bike-maint-record rounded-xl border p-3"><summary class="list-none flex items-center justify-between gap-2 cursor-pointer"><span class="min-w-0"><b class="block text-xs truncate">${safe(t.maintenanceType||'Perawatan Motor')}</b><small class="block opacity-65">${safe(new Date(t.date).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}))} · ${Number(t.maintenanceOdo||t.odometer||0).toLocaleString('id-ID')} KM</small></span><b class="text-xs shrink-0">${money(t.amount)}</b></summary><div class="mt-2 pt-2 border-t text-xs space-y-1"><p>Sumber dana: <b>${safe((window.walletConfigs||{})[t.wallet]?.label||t.wallet||'—')}</b></p><p>Bengkel / toko: <b>${safe(t.maintenanceShop||'—')}</b></p><p>Detail: ${safe(t.maintenanceDetails||'—')}</p><p>Jadwal berikutnya: <b>${t.maintenanceNextOdo?Number(t.maintenanceNextOdo).toLocaleString('id-ID')+' KM':'—'}${t.maintenanceNextDate?' · '+safe(t.maintenanceNextDate):''}</b></p><p>Catatan: ${safe(t.maintenanceNote||t.note||'—')}</p></div></details>`).join('')}</div></div>`).join('');
+ }
+ window.dayRideSaveBikeMaintenanceV37=function(){
+  const date=$('bikeMaintDate').value,amount=Number(String($('bikeMaintAmount').value||'').replace(/\./g,'').replace(/,/g,'.'));
+  const wallet=$('bikeMaintWallet').value,odo=Number(String($('bikeMaintOdo').value||'').replace(/\./g,'').replace(/,/g,'.'))||0;
+  const nextOdo=Number(String($('bikeMaintNextOdo').value||'').replace(/\./g,'').replace(/,/g,'.'))||0;
+  if(!date||!Number.isFinite(amount)||amount<=0){$('bikeMaintMsg').textContent='Isi tanggal dan biaya perawatan terlebih dahulu.';return}
+  if(!wallet||!Object.prototype.hasOwnProperty.call(window.wallets||{},wallet)){$('bikeMaintMsg').textContent='Pilih sumber dana yang valid.';return}
+  if(!window.walletConfigs||!window.walletConfigs[wallet]){$('bikeMaintMsg').textContent='Kantong sumber dana tidak ditemukan.';return}
+  if(!confirm('Simpan catatan perawatan '+$('bikeMaintType').value+' sebesar '+money(amount)+' dari '+(window.walletConfigs[wallet].label||wallet)+'? Saldo kantong akan dikurangi.'))return;
+  try{
+   const tx={id:'maint-'+Date.now(),type:'expense',category:'Perawatan Motor',maintenanceType:$('bikeMaintType').value,maintenanceOdo:odo,maintenanceNextOdo:nextOdo,maintenanceNextDate:$('bikeMaintNextDate').value,maintenanceShop:$('bikeMaintShop').value.trim(),maintenanceDetails:$('bikeMaintDetails').value.trim(),maintenanceNote:$('bikeMaintNote').value.trim(),wallet,amount,totalPrice:amount,cashGiven:0,changeGiven:0,odometer:odo,nextKm:nextOdo,note:$('bikeMaintNote').value.trim(),date:new Date(date).toISOString()};
+   const before=Number(window.wallets[wallet])||0;
+   window.transactions.unshift(tx);window.wallets[wallet]=before-amount;
+   try{saveLocalStorage()}catch(err){window.transactions=window.transactions.filter(x=>String(x.id)!==String(tx.id));window.wallets[wallet]=before;throw err}
+   ['bikeMaintOdo','bikeMaintAmount','bikeMaintShop','bikeMaintNextOdo','bikeMaintNextDate','bikeMaintDetails','bikeMaintNote'].forEach(id=>$(id).value='');
+   $('bikeMaintMsg').textContent='Catatan tersimpan. Saldo '+(window.walletConfigs[wallet].label||wallet)+' telah dikurangi.';
+   if(typeof updateUI==='function')updateUI();
+   render();
+  }catch(e){console.error(e);$('bikeMaintMsg').textContent='Gagal menyimpan. Saldo dan transaksi dikembalikan; coba lagi setelah memeriksa penyimpanan.'}
+ };
+ const oldNav=window.dayRideNavigate;
+ if(typeof oldNav==='function'&&!oldNav.__bikeMaintV37){
+  window.dayRideNavigate=function(id){oldNav(id);if(id==='fuel')render()};
+  window.dayRideNavigate.__bikeMaintV37=true;
+ }
+ document.addEventListener('DOMContentLoaded',()=>{
+  const d=new Date(),local=new Date(d.getTime()-d.getTimezoneOffset()*60000);
+  if($('bikeMaintDate'))$('bikeMaintDate').value=local.toISOString().slice(0,16);
+  fillWallets();render();
+ });
+})();
+</script>
+<style id="dayRideFuelWalletThemeV38">
+#dayRidePageHost [data-page="fuel"] #drFuelWallet{color:var(--dr-text,#f8fafc);background:var(--dr-surface,#1e293b);border-color:var(--dr-border,rgba(148,163,184,.35))}
+#dayRidePageHost [data-page="fuel"] #drFuelVolume[readonly]{opacity:.88}
+</style>
+<script id="dayRideFuelWalletAndBottomCareV38">
+(function(){
+ const KEY='daysride_fuel_history_alltime_v1';
+ const $=id=>document.getElementById(id);
+ const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
+ const write=v=>localStorage.setItem(KEY,JSON.stringify(v));
+ const integer=id=>{const el=$(id);return el?parseFormattedNumber(el.value):0};
+ const decimal=id=>{const s=String($(id)?.value||'').trim().replace(/\./g,'').replace(',','.');const n=Number(s);return Number.isFinite(n)?n:0};
+ const fmt=n=>Number(n||0).toLocaleString('id-ID');
+ function fillWallet(){
+  const sel=$('drFuelWallet');if(!sel)return;
+  const configs=window.walletConfigs||{},old=sel.value;
+  sel.innerHTML=Object.keys(configs).map(k=>`<option value="${k}">${String(configs[k].label||k)}${configs[k].excludeTotal?' (Dikecualikan)':''}</option>`).join('');
+  if(configs[old])sel.value=old;
+ }
+ window.dayRideFuelAutoLitersV38=function(){
+  const amount=integer('drFuelAmount'),price=integer('drFuelPrice'),volume=$('drFuelVolume');
+  if(!volume)return;
+  volume.value=amount>0&&price>0?(amount/price).toFixed(3).replace('.',','):'';
+ };
+ function linkedTx(id){return (window.transactions||[]).find(t=>String(t.fuelHistoryId||'')===String(id));}
+ function persistFinance(){if(typeof saveLocalStorage==='function')saveLocalStorage();else throw new Error('Penyimpanan transaksi tidak tersedia');}
+ function adjustWallet(wallet,delta){
+  if(!wallet||!window.wallets||!Object.prototype.hasOwnProperty.call(window.wallets,wallet))throw new Error('Kantong sumber dana tidak ditemukan');
+  const current=Number(window.wallets[wallet])||0;
+  if(delta<0&&current < -delta)throw new Error('Saldo kantong tidak mencukupi');
+  window.wallets[wallet]=current+delta;
+ }
+ window.dayRideFuelSaveV30=function(){
+  const date=$('drFuelDate').value,amount=integer('drFuelAmount'),price=integer('drFuelPrice'),liters=amount>0&&price>0?amount/price:0;
+  const wallet=$('drFuelWallet')?.value;
+  if(!date||amount<=0||price<=0||liters<=0){$('drFuelMsg').textContent='Isi tanggal, total biaya, dan harga per liter. Volume dihitung otomatis.';return}
+  if(!wallet||!window.wallets||!Object.prototype.hasOwnProperty.call(window.wallets,wallet)){$('drFuelMsg').textContent='Pilih sumber dana yang valid.';return}
+  const rows=read(),old=window.__dayRideFuelEditingIdV38?rows.find(x=>String(x.id)===String(window.__dayRideFuelEditingIdV38)):null;
+  if(window.__dayRideFuelEditingIdV38&&!old){$('drFuelMsg').textContent='Catatan lama tidak ditemukan; data tidak diubah.';return}
+  const id=old?old.id:'fuel-'+Date.now(),oldTx=old?linkedTx(old.id):null;
+  const item={id,date:new Date(date).toISOString(),odo:integer('drFuelOdo'),amount,price,liters,type:$('drFuelType').value,station:$('drFuelStation').value.trim(),note:$('drFuelNote').value.trim(),full:$('drFuelFull').checked,wallet};
+  const walletSnapshot=JSON.parse(JSON.stringify(window.wallets||{})),txSnapshot=JSON.parse(JSON.stringify(window.transactions||[])),fuelSnapshot=localStorage.getItem(KEY);
+  try{
+   if(oldTx){
+    // Reverse old charge, then apply the updated amount to the selected wallet.
+    adjustWallet(oldTx.wallet,Number(oldTx.amount||oldTx.totalPrice||0));
+    adjustWallet(wallet,-amount);
+    Object.assign(oldTx,{wallet,amount,totalPrice:amount,fuelPrice:price,fuelType:item.type,odometer:item.odo,date:item.date,note:item.note,category:'Bensin',type:'expense'});
+   }else{
+    adjustWallet(wallet,-amount);
+    (window.transactions||(window.transactions=[])).unshift({id:'fuel-expense-'+id,fuelHistoryId:id,type:'expense',category:'Bensin',wallet,amount,totalPrice:amount,fuelPrice:price,fuelType:item.type,odometer:item.odo,date:item.date,note:item.note,fullTank:item.full});
+   }
+   if(old){const i=rows.findIndex(x=>String(x.id)===String(id));rows[i]=item}else rows.push(item);
+   write(rows);persistFinance();
+   window.__dayRideFuelEditingIdV38=null;
+   if(typeof dayRideFuelCancelEditV35==='function'){ // clear fields without losing selected source
+    ['drFuelOdo','drFuelAmount','drFuelPrice','drFuelVolume','drFuelStation','drFuelNote'].forEach(k=>{if($(k))$(k).value=''});
+    if($('drFuelFull'))$('drFuelFull').checked=false;
+    if($('drFuelCancelEdit'))$('drFuelCancelEdit').hidden=true;
+    if($('drFuelFormTitle'))$('drFuelFormTitle').textContent='Tambah aktivitas pengisian';
+    if($('drFuelSaveBtn'))$('drFuelSaveBtn').textContent='Simpan aktivitas BBM';
+   }
+   $('drFuelMsg').textContent='Aktivitas BBM tersimpan. Saldo '+(window.walletConfigs[wallet]?.label||wallet)+' otomatis dikurangi '+('Rp '+fmt(amount))+'.';
+   if(typeof updateUI==='function')updateUI();
+   if(typeof dayRideNavigate==='function')dayRideNavigate('fuel');
+   document.dispatchEvent(new Event('dayride:fuel-updated'));
+   if(typeof window.dayRideFuelRenderV30==='function')window.dayRideFuelRenderV30();
+   else {const ev=new Event('input',{bubbles:true});$('drFuelFilter')?.dispatchEvent(ev);}
+  }catch(e){
+   window.wallets=walletSnapshot;window.transactions=txSnapshot;
+   try{if(fuelSnapshot===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,fuelSnapshot)}catch(_){}
+   try{persistFinance()}catch(_){}
+   console.error(e);$('drFuelMsg').textContent='Gagal menyimpan: '+(e.message||'kesalahan penyimpanan')+'. Saldo dikembalikan.';
+  }
+ };
+ // Override edit to remember the row ID and restore its funding wallet.
+ window.dayRideFuelEditV35=function(id){
+  const item=read().find(x=>String(x.id)===String(id));if(!item)return;
+  window.__dayRideFuelEditingIdV38=String(id);
+  $('drFuelDate').value=(function(v){const d=new Date(v),l=new Date(d.getTime()-d.getTimezoneOffset()*60000);return l.toISOString().slice(0,16)})(item.date);
+  $('drFuelOdo').value=item.odo?fmt(item.odo):'';
+  $('drFuelAmount').value=item.amount?fmt(item.amount):'';
+  $('drFuelPrice').value=item.price?fmt(item.price):'';
+  window.dayRideFuelAutoLitersV38();
+  if($('drFuelWallet')&&item.wallet&&window.walletConfigs?.[item.wallet])$('drFuelWallet').value=item.wallet;
+  $('drFuelType').value=item.type||'Pertalite';$('drFuelStation').value=item.station||'';$('drFuelNote').value=item.note||'';$('drFuelFull').checked=!!item.full;
+  $('drFuelFormTitle').textContent='Edit aktivitas pengisian';$('drFuelSaveBtn').textContent='Simpan perubahan BBM';$('drFuelCancelEdit').hidden=false;
+  $('drFuelMsg').textContent='Mode edit: saldo akan disesuaikan berdasarkan perubahan nominal dan sumber dana.';
+  $('drFuelFormTitle').scrollIntoView({behavior:'smooth',block:'center'});
+ };
+ window.dayRideFuelCancelEditV35=function(){
+  window.__dayRideFuelEditingIdV38=null;
+  ['drFuelOdo','drFuelAmount','drFuelPrice','drFuelVolume','drFuelStation','drFuelNote'].forEach(k=>{if($(k))$(k).value=''});
+  if($('drFuelFull'))$('drFuelFull').checked=false;
+  if($('drFuelDate')){const d=new Date(),l=new Date(d.getTime()-d.getTimezoneOffset()*60000);$('drFuelDate').value=l.toISOString().slice(0,16)}
+  $('drFuelFormTitle').textContent='Tambah aktivitas pengisian';$('drFuelSaveBtn').textContent='Simpan aktivitas BBM';$('drFuelCancelEdit').hidden=true;$('drFuelMsg').textContent='Edit dibatalkan.';
+ };
+ // Delete also reverses the wallet deduction and removes the linked expense transaction.
+ window.dayRideFuelDeleteV30=function(id){
+  const rows=read(),item=rows.find(x=>String(x.id)===String(id));if(!item)return;
+  if(!confirm('Hapus catatan BBM '+new Date(item.date).toLocaleDateString('id-ID')+' sebesar Rp '+fmt(item.amount)+'? Saldo sumber dana akan dikembalikan.'))return;
+  const walletSnapshot=JSON.parse(JSON.stringify(window.wallets||{})),txSnapshot=JSON.parse(JSON.stringify(window.transactions||[])),fuelSnapshot=localStorage.getItem(KEY);
+  try{
+   const tx=linkedTx(id);
+   if(tx){adjustWallet(tx.wallet,Number(tx.amount||tx.totalPrice||0));window.transactions=window.transactions.filter(t=>t!==tx); }
+   write(rows.filter(x=>String(x.id)!==String(id)));persistFinance();
+   if(window.__dayRideFuelEditingIdV38===String(id))window.dayRideFuelCancelEditV35();
+   if(typeof updateUI==='function')updateUI();
+   $('drFuelMsg').textContent='Catatan BBM dihapus dan saldo sumber dana dikembalikan.';
+   $('drFuelFilter')?.dispatchEvent(new Event('input',{bubbles:true}));
+  }catch(e){
+   window.wallets=walletSnapshot;window.transactions=txSnapshot;
+   try{if(fuelSnapshot!==null)localStorage.setItem(KEY,fuelSnapshot)}catch(_){}
+   try{persistFinance()}catch(_){}
+   alert('Gagal menghapus: '+(e.message||'kesalahan penyimpanan')+'. Data dipertahankan.');
+  }
+ };
+ document.addEventListener('DOMContentLoaded',fillWallet);
+ document.addEventListener('input',e=>{if(e.target?.id==='drFuelAmount'||e.target?.id==='drFuelPrice')window.dayRideFuelAutoLitersV38();});
+ const nav=window.dayRideNavigate;
+ if(typeof nav==='function'&&!nav.__fuelWalletV38){window.dayRideNavigate=function(id){nav(id);if(id==='fuel')fillWallet()};window.dayRideNavigate.__fuelWalletV38=true;}
+ setTimeout(fillWallet,0);
+})();
+</script>
+
+<style id="dayRideThemeAwareActionButtonsV39">
+/* Semua tombol Bike Care/BBM mengikuti token tema aktif, termasuk Black Void. */
+#dayRidePageHost [data-page="fuel"] #bikeMaintenanceForm button[onclick="dayRideSaveBikeMaintenanceV37()"],
+#dayRidePageHost [data-page="fuel"] #drFuelSaveBtn,
+#dayRidePageHost [data-page="fuel"] .dayride-fuel-save{
+  background:var(--dr-green,var(--dr-accent,#0d9488)) !important;
+  color:var(--dr-on-accent,#ffffff) !important;
+  border:1px solid var(--dr-green,var(--dr-accent,#0d9488)) !important;
+  box-shadow:none !important;
+  opacity:1 !important;
+}
+#dayRidePageHost [data-page="fuel"] .dayride-fuel-icon-btn{
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;
+  gap:6px !important;min-height:36px !important;padding:0 12px !important;
+  border:1px solid var(--dr-border,#334155) !important;
+  border-radius:10px !important;
+  background:var(--dr-surface-soft,var(--dr-surface,#1e293b)) !important;
+  color:var(--dr-text,#f8fafc) !important;
+  font-size:12px !important;font-weight:700 !important;
+  box-shadow:none !important;opacity:1 !important;
+}
+#dayRidePageHost [data-page="fuel"] .dayride-fuel-icon-btn i{color:inherit !important}
+#dayRidePageHost [data-page="fuel"] .dayride-fuel-delete-btn{
+  background:var(--dr-red-soft,var(--dr-surface-soft,#1e293b)) !important;
+  color:var(--dr-red,#d84b62) !important;
+  border-color:var(--dr-border,#334155) !important;
+}
+#dayRidePageHost [data-page="fuel"] #bikeMaintenanceForm button[onclick="dayRideSaveBikeMaintenanceV37()"]:active,
+#dayRidePageHost [data-page="fuel"] #drFuelSaveBtn:active,
+#dayRidePageHost [data-page="fuel"] .dayride-fuel-icon-btn:active{transform:scale(.985)}
+</style>
+
+
+<style id="dayRideBikeCareThemeButtonsV40">
+/* Target langsung elemen aktual; tidak bergantung pada wrapper halaman. */
+#drFuelHistory button.dayride-fuel-icon-btn,
+#drFuelHistory button.dayride-fuel-icon-btn:visited {
+  appearance:none !important;
+  -webkit-appearance:none !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:7px !important;
+  min-width:76px !important;
+  min-height:40px !important;
+  padding:0 13px !important;
+  border:1px solid var(--dr-border,#35536b) !important;
+  border-radius:12px !important;
+  background:var(--dr-surface-soft,#20374c) !important;
+  color:var(--dr-text,#edf7ff) !important;
+  font:inherit !important;
+  font-size:12px !important;
+  font-weight:700 !important;
+  box-shadow:none !important;
+  opacity:1 !important;
+}
+#drFuelHistory button.dayride-fuel-icon-btn i {
+  color:inherit !important;
+}
+#drFuelHistory button.dayride-fuel-delete-btn {
+  background:var(--dr-red-soft,var(--dr-surface-soft,#20374c)) !important;
+  color:var(--dr-red,#ff7185) !important;
+  border-color:var(--dr-border,#35536b) !important;
+}
+#drFuelSaveBtn,
+#drBikeMaintSaveBtn {
+  appearance:none !important;
+  -webkit-appearance:none !important;
+  background:var(--dr-green,#42c99a) !important;
+  color:var(--dr-on-accent,#10231d) !important;
+  border:1px solid var(--dr-green,#42c99a) !important;
+  box-shadow:none !important;
+  opacity:1 !important;
+}
+#drFuelCancelEdit {
+  background:var(--dr-surface-soft,#20374c) !important;
+  color:var(--dr-text,#edf7ff) !important;
+  border:1px solid var(--dr-border,#35536b) !important;
+}
+</style>
+
+
+<style id="dayRideBikeCareButtonsV41">
+/* Fallback theme colors are supplied by the active Day's Ride theme. */
+</style>
+<script id="dayRideBikeCareButtonsRuntimeV41">
+(function () {
+  const root = document.documentElement;
+  function themeValue(name, fallback) {
+    return getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+  }
+  function important(el, prop, value) {
+    if (el && value) el.style.setProperty(prop, value, 'important');
+  }
+  function applyBikeCareButtonTheme() {
+    const surface = themeValue('--dr-surface-soft', '#202f3d');
+    const border = themeValue('--dr-border', '#304252');
+    const text = themeValue('--dr-text', '#edf5f1');
+    const green = themeValue('--dr-green', '#42c99a');
+    const red = themeValue('--dr-red', '#ff7185');
+    const greenSoft = themeValue('--dr-green-soft', '#193d34');
+
+    document.querySelectorAll('#drFuelHistory .dayride-fuel-icon-btn').forEach(function (el) {
+      important(el, 'appearance', 'none');
+      important(el, '-webkit-appearance', 'none');
+      important(el, 'background-color', surface);
+      important(el, 'background-image', 'none');
+      important(el, 'color', text);
+      important(el, 'border', '1px solid ' + border);
+      important(el, 'border-radius', '12px');
+      important(el, 'min-height', '40px');
+      important(el, 'min-width', '76px');
+      important(el, 'padding', '0 13px');
+      important(el, 'box-shadow', 'none');
+      important(el, 'opacity', '1');
+      el.querySelectorAll('i, span').forEach(function (child) {
+        important(child, 'color', text);
+      });
+      if (el.classList.contains('dayride-fuel-delete-btn')) {
+        important(el, 'background-color', greenSoft);
+        important(el, 'color', red);
+        el.querySelectorAll('i, span').forEach(function (child) {
+          important(child, 'color', red);
+        });
+      }
+    });
+
+    ['#drFuelSaveBtn', '#drBikeMaintSaveBtn'].forEach(function (selector) {
+      document.querySelectorAll(selector).forEach(function (el) {
+        important(el, 'appearance', 'none');
+        important(el, '-webkit-appearance', 'none');
+        important(el, 'background-color', green);
+        important(el, 'background-image', 'none');
+        important(el, 'color', '#10231d');
+        important(el, 'border', '1px solid ' + green);
+        important(el, 'box-shadow', 'none');
+        important(el, 'opacity', '1');
+      });
+    });
+
+    document.querySelectorAll('#drFuelCancelEdit').forEach(function (el) {
+      important(el, 'background-color', surface);
+      important(el, 'background-image', 'none');
+      important(el, 'color', text);
+      important(el, 'border', '1px solid ' + border);
+    });
+  }
+
+  let scheduled = false;
+  function scheduleApply() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      applyBikeCareButtonTheme();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyBikeCareButtonTheme, { once: true });
+  } else {
+    applyBikeCareButtonTheme();
+  }
+
+  const observer = new MutationObserver(scheduleApply);
+  observer.observe(document.documentElement, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['class', 'style', 'data-dr-theme']
+  });
+  window.addEventListener('dayride:theme-changed', scheduleApply);
+  window.dayRideApplyBikeCareButtonThemeV41 = applyBikeCareButtonTheme;
+})();
+</script>
+
 </body>
 </html>
 
