@@ -5531,9 +5531,6 @@ html[data-dr-theme="black-void"] #walletAdjustmentCalculatorModal [data-wallet-i
 
 
 
-
-
-
 </body></html>`;
 
             const printWindow = window.open('', '_blank');
@@ -6657,10 +6654,12 @@ main,#dayRidePageHost,.dayride-page,.dayride-page.is-active{
   const wallet=makePage('wallet','Kantong Saldo Keuangan');
   const reports=makePage('reports','Pendapatan & Rekap');
   const history=makePage('history','Riwayat Transaksi');
+  const fuel=makePage('fuel','Aktivitas Bahan Bakar Sepanjang Masa');
   home.appendChild(balanceSection);
   const shortcuts=document.createElement('div');shortcuts.className='dayride-home-shortcuts';
   shortcuts.innerHTML=`<button type="button" class="dayride-shortcut" onclick="dayRideNavigate('wallet')"><i class="fa-solid fa-wallet"></i><span>Kantong Saldo</span></button><button type="button" class="dayride-shortcut" onclick="dayRideNavigate('reports')"><i class="fa-solid fa-chart-pie"></i><span>Pendapatan &amp; Rekap</span></button>`;
   home.appendChild(shortcuts);home.appendChild(historySection);wallet.appendChild(walletSection);reports.appendChild(incomeSection);reports.appendChild(summarySection);
+  fuel.innerHTML += `<section class="fresh-card rounded-2xl p-4 space-y-3"><div class="flex items-center justify-between"><div><h3 class="font-extrabold text-sm"><i class="fa-solid fa-gas-pump text-amber-400 mr-1"></i>Ringkasan Sepanjang Masa</h3><p class="text-xs opacity-60">Semua aktivitas BBM tersimpan tanpa batas periode</p></div><span id="drFuelCount" class="text-xs text-cyan-300">0 catatan</span></div><div class="grid grid-cols-2 gap-2"><div class="rounded-xl p-3 bg-slate-900/50"><small>Total biaya</small><div id="drFuelCost" class="font-extrabold text-amber-300">Rp 0</div></div><div class="rounded-xl p-3 bg-slate-900/50"><small>Total liter</small><div id="drFuelLiters" class="font-extrabold">0 L</div></div></div><div class="grid grid-cols-2 gap-2"><input id="drFuelFilter" type="search" placeholder="Cari BBM / SPBU" class="rounded-lg p-2 bg-slate-900 border border-slate-700 text-sm"><select id="drFuelYear" class="rounded-lg p-2 bg-slate-900 border border-slate-700 text-sm"><option value="all">Semua tahun</option></select></div><div id="drFuelHistory" class="space-y-2"><p class="text-center opacity-60 text-xs py-4">Belum ada aktivitas BBM.</p></div></section><section class="fresh-card rounded-2xl p-4 mt-3 space-y-3"><h3 class="font-extrabold text-sm">Tambah aktivitas pengisian</h3><div class="grid grid-cols-2 gap-2"><label class="text-xs">Tanggal &amp; jam<input id="drFuelDate" type="datetime-local" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"></label><label class="text-xs">Odometer (KM)<input id="drFuelOdo" type="number" min="0" step="0.1" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="KM"></label><label class="text-xs">Total biaya (Rp)<input id="drFuelAmount" type="number" min="1" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Rupiah"></label><label class="text-xs">Harga/liter (Rp)<input id="drFuelPrice" type="number" min="1" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Rupiah/L"></label><label class="text-xs">Volume (liter)<input id="drFuelVolume" type="number" min="0.001" step="0.001" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Liter"></label><label class="text-xs">Jenis BBM<select id="drFuelType" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700"><option>Pertalite</option><option>Pertamax</option><option>Pertamax Turbo</option><option>Solar</option><option>Lainnya</option></select></label><label class="text-xs col-span-2">SPBU / lokasi<input id="drFuelStation" type="text" maxlength="120" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Nama SPBU atau lokasi"></label><label class="text-xs col-span-2">Catatan<textarea id="drFuelNote" rows="2" maxlength="500" class="mt-1 w-full rounded-lg p-2 bg-slate-900 border border-slate-700" placeholder="Catatan tambahan"></textarea></label></div><label class="flex items-center gap-2 text-xs"><input id="drFuelFull" type="checkbox"> Pengisian sampai penuh (full tank)</label><button type="button" onclick="dayRideFuelSaveV30()" class="w-full rounded-xl py-3 font-bold bg-amber-400 text-slate-950">Simpan aktivitas BBM</button><p id="drFuelMsg" class="text-xs opacity-70"></p></section>`;
   main.replaceChildren(host);
   window.dayRideNavigate=function(id){
     const target=host.querySelector('[data-page="'+id+'"]');if(!target)return;
@@ -7457,148 +7456,6 @@ async function dayRideRunResilienceTest() {
   return {ok:failed.length===0, results};
 }
 </script>
-<script id="dayRideFuelCenterV29">
-(function(){
-  if(window.__dayRideFuelCenterV29) return;
-  window.__dayRideFuelCenterV29 = true;
-  const KEY = 'daysride_fuel_records_v1';
-  const fmt = n => (Number(n)||0).toLocaleString('id-ID');
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const read = () => { try { const v=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(v)?v:[]; } catch(e){ return []; } };
-  const write = rows => localStorage.setItem(KEY, JSON.stringify(rows));
-  const txDate = t => { const d=new Date(t.date||Date.now()); return isNaN(d)?new Date().toISOString():d.toISOString(); };
-  function syncLegacy(){
-    const rows=read(), known=new Set(rows.map(x=>String(x.sourceId||'')));
-    const candidates=[];
-    (typeof transactions!=='undefined'&&Array.isArray(transactions)?transactions:[]).forEach(t=>{if(t.category==='Bensin')candidates.push(t);});
-    (typeof recapLogs!=='undefined'&&Array.isArray(recapLogs)?recapLogs:[]).forEach(day=>(Array.isArray(day.transactions)?day.transactions:[]).forEach(t=>{if(t.category==='Bensin')candidates.push(t);}));
-    let changed=false;
-    candidates.forEach((t,i)=>{
-      const sid=String(t.id ?? `${t.date}|${t.amount}|${t.odometer}|${i}`);
-      if(known.has(sid)) return;
-      const amount=Number(t.amount||t.totalPrice||0), price=Number(t.fuelPrice||0);
-      rows.push({id:'legacy-'+sid,sourceId:sid,date:txDate(t),odometer:Number(t.odometer||0),amount,pricePerLiter:price,liters:price>0?amount/price:0,fullTank:!!t.isFullTank||!!t.fullTank,fuelType:t.fuelType||'Tidak dicatat',station:t.station||'',notes:t.note||'Diimpor dari transaksi Bensin lama',source:'legacy'});
-      known.add(sid); changed=true;
-    });
-    if(changed) write(rows);
-  }
-  function currentPage(){
-    const host=document.getElementById('dayRidePageHost');
-    return host?.querySelector('.dayride-page[data-page="fuel"]');
-  }
-  function buildPage(){
-    const host=document.getElementById('dayRidePageHost');
-    if(!host || currentPage()) return;
-    const page=document.createElement('section');
-    page.className='dayride-page'; page.dataset.page='fuel'; page.setAttribute('aria-label','Bahan Bakar');
-    page.innerHTML=`
-      <div class="dayride-page-heading">Pusat Data Bahan Bakar</div>
-      <section class="fresh-card rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2"><div><h3 class="text-sm font-extrabold text-white"><i class="fa-solid fa-gas-pump text-amber-400 mr-1"></i> Ringkasan BBM</h3><p class="text-[10px] text-slate-400">Akumulasi seluruh catatan yang tersimpan</p></div><button type="button" onclick="dayRideFuelRefresh()" class="text-xs px-3 py-2 rounded-lg bg-slate-800 text-cyan-300">Muat ulang</button></div>
-        <div class="grid grid-cols-2 gap-2">
-          <div class="bg-slate-900/80 rounded-xl p-3"><p class="text-[10px] text-slate-400">Total biaya BBM</p><b id="fuelTotalCost" class="text-base text-amber-300">Rp 0</b></div>
-          <div class="bg-slate-900/80 rounded-xl p-3"><p class="text-[10px] text-slate-400">Total volume</p><b id="fuelTotalLiters" class="text-base text-white">0 L</b></div>
-          <div class="bg-slate-900/80 rounded-xl p-3"><p class="text-[10px] text-slate-400">Rata-rata harga/L</p><b id="fuelAveragePrice" class="text-base text-white">Rp 0</b></div>
-          <div class="bg-slate-900/80 rounded-xl p-3"><p class="text-[10px] text-slate-400">Rentang odometer</p><b id="fuelOdoRange" class="text-base text-cyan-300">—</b></div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div class="bg-slate-900/80 rounded-xl p-3"><p class="text-[10px] text-slate-400">Efisiensi full-to-full</p><b id="fuelEfficiency" class="text-base text-emerald-300">— KM/L</b></div>
-          <div class="bg-slate-900/80 rounded-xl p-3"><p class="text-[10px] text-slate-400">Biaya rata-rata/KM</p><b id="fuelCostKm" class="text-base text-white">—</b></div>
-        </div>
-      </section>
-      <section class="fresh-card rounded-2xl p-4 space-y-3">
-        <div><h3 class="text-sm font-extrabold text-white">Tambah catatan pengisian</h3><p class="text-[10px] text-slate-400">Data disimpan di penyimpanan khusus Bahan Bakar, terpisah dari transaksi umum.</p></div>
-        <div class="grid grid-cols-2 gap-2">
-          <label class="text-[10px] text-slate-300">Tanggal & jam<input id="fuelDate" type="datetime-local" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-xs text-white"></label>
-          <label class="text-[10px] text-slate-300">Odometer (KM)<input id="fuelOdo" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Contoh 24500" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-xs text-white"></label>
-          <label class="text-[10px] text-slate-300">Total pembayaran (Rp)<input id="fuelAmount" type="number" min="0" step="1" inputmode="numeric" placeholder="Contoh 30000" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-xs text-white"></label>
-          <label class="text-[10px] text-slate-300">Harga per liter (Rp)<input id="fuelPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="Contoh 10000" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-xs text-white"></label>
-          <label class="text-[10px] text-slate-300">Jumlah liter<input id="fuelLiters" type="number" min="0" step="0.001" inputmode="decimal" placeholder="Otomatis dari total/harga" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-xs text-white"></label>
-          <label class="text-[10px] text-slate-300">Jenis BBM<select id="fuelType" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-xs text-white"><option>Pertalite</option><option>Pertamax</option><option>Pertamax Turbo</option><option>Solar</option><option> lainnya / tidak dicatat</option></select></label>
-          <label class="text-[10px] text-slate-300">SPBU / lokasi<input id="fuelStation" type="text" maxlength="100" placeholder="Nama SPBU atau lokasi" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-xs text-white"></label>
-          <label class="text-[10px] text-slate-300">Pengisian<select id="fuelFull" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-xs text-white"><option value="no">Sebagian</option><option value="yes">Sampai penuh (full tank)</option></select></label>
-        </div>
-        <label class="block text-[10px] text-slate-300">Catatan<textarea id="fuelNotes" rows="2" maxlength="500" placeholder="Catatan tambahan, misalnya kondisi perjalanan..." class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-xs text-white"></textarea></label>
-        <button type="button" onclick="dayRideFuelAdd()" class="w-full rounded-xl bg-amber-500 text-slate-950 font-extrabold py-3 text-sm"><i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Catatan BBM</button>
-        <p id="fuelFormMessage" class="text-[10px] text-slate-400"></p>
-      </section>
-      <section class="fresh-card rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2"><div><h3 class="text-sm font-extrabold text-white">Seluruh riwayat pengisian</h3><p class="text-[10px] text-slate-400">Tetap tersedia tanpa proses pengarsipan manual</p></div><span id="fuelRecordCount" class="text-[10px] text-cyan-300">0 catatan</span></div>
-        <div class="grid grid-cols-2 gap-2">
-          <label class="text-[10px] text-slate-400">Filter periode<select id="fuelPeriod" onchange="dayRideFuelRender()" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-xs text-white"><option value="all">Semua waktu</option><option value="year">Tahun ini</option><option value="month">Bulan ini</option></select></label>
-          <label class="text-[10px] text-slate-400">Cari catatan<input id="fuelSearch" oninput="dayRideFuelRender()" type="search" placeholder="SPBU, jenis BBM, catatan..." class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-xs text-white"></label>
-        </div>
-        <div id="fuelHistoryList" class="space-y-2"><p class="text-center text-xs text-slate-500 py-5">Belum ada catatan BBM.</p></div>
-      </section>`;
-    host.appendChild(page);
-    const now=new Date(); const local=new Date(now.getTime()-now.getTimezoneOffset()*60000);
-    page.querySelector('#fuelDate').value=local.toISOString().slice(0,16);
-    const amount=page.querySelector('#fuelAmount'), price=page.querySelector('#fuelPrice'), liters=page.querySelector('#fuelLiters');
-    const calc=()=>{if(Number(amount.value)>0&&Number(price.value)>0)liters.value=(Number(amount.value)/Number(price.value)).toFixed(3);};
-    amount.addEventListener('input',calc);price.addEventListener('input',calc);
-  }
-  function filteredRows(){
-    let rows=read().sort((a,b)=>new Date(b.date)-new Date(a.date));
-    const period=document.getElementById('fuelPeriod')?.value||'all', q=(document.getElementById('fuelSearch')?.value||'').toLowerCase();
-    const now=new Date();
-    if(period==='year') rows=rows.filter(x=>new Date(x.date).getFullYear()===now.getFullYear());
-    if(period==='month') rows=rows.filter(x=>{const d=new Date(x.date);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();});
-    if(q) rows=rows.filter(x=>[x.station,x.fuelType,x.notes].join(' ').toLowerCase().includes(q));
-    return rows;
-  }
-  window.dayRideFuelRender=function(){
-    syncLegacy();
-    const all=read().sort((a,b)=>new Date(a.date)-new Date(b.date));
-    const liters=all.reduce((s,x)=>s+Number(x.liters||0),0), cost=all.reduce((s,x)=>s+Number(x.amount||0),0);
-    const prices=all.filter(x=>Number(x.liters)>0).map(x=>Number(x.amount||0));
-    const odo=all.map(x=>Number(x.odometer||0)).filter(x=>x>0);
-    const full=all.filter(x=>x.fullTank&&Number(x.odometer)>0);
-    let distance=0, fullLiters=0, fullCost=0;
-    for(let i=1;i<full.length;i++){const km=full[i].odometer-full[i-1].odometer;if(km>0){distance+=km;const between=all.filter(x=>new Date(x.date)>new Date(full[i-1].date)&&new Date(x.date)<=new Date(full[i].date));fullLiters+=between.reduce((s,x)=>s+Number(x.liters||0),0);fullCost+=between.reduce((s,x)=>s+Number(x.amount||0),0);}}
-    const put=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
-    put('fuelTotalCost','Rp '+fmt(cost));put('fuelTotalLiters',liters.toFixed(2)+' L');put('fuelAveragePrice',liters>0?'Rp '+fmt(Math.round(cost/liters)):'Rp 0');
-    put('fuelOdoRange',odo.length?fmt(Math.min(...odo))+'–'+fmt(Math.max(...odo))+' KM':'—');
-    put('fuelEfficiency',distance>0&&fullLiters>0?(distance/fullLiters).toFixed(2)+' KM/L':'Belum cukup data');
-    put('fuelCostKm',distance>0?'Rp '+fmt(Math.round(fullCost/distance)):'Belum cukup data');
-    const rows=filteredRows();put('fuelRecordCount',rows.length+' catatan');
-    const list=document.getElementById('fuelHistoryList');if(!list)return;
-    if(!rows.length){list.innerHTML='<p class="text-center text-xs text-slate-500 py-5">Belum ada catatan untuk filter ini.</p>';return;}
-    list.innerHTML=rows.map(x=>`<article class="rounded-xl border border-slate-700 bg-slate-900/70 p-3 space-y-2">
-      <div class="flex items-start justify-between gap-2"><div><p class="text-xs font-bold text-white">${esc(new Date(x.date).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}))}</p><p class="text-[10px] text-amber-300 mt-1">${esc(x.fuelType||'BBM')} · ${x.fullTank?'Full tank':'Pengisian sebagian'}</p></div><b class="text-sm text-amber-300">Rp ${fmt(x.amount)}</b></div>
-      <div class="grid grid-cols-2 gap-2 text-[10px]"><div><span class="text-slate-500">Volume</span><p class="text-white font-semibold">${Number(x.liters||0).toFixed(3)} L</p></div><div><span class="text-slate-500">Harga/L</span><p class="text-white font-semibold">Rp ${fmt(x.pricePerLiter)}</p></div><div><span class="text-slate-500">Odometer</span><p class="text-white font-semibold">${x.odometer?fmt(x.odometer)+' KM':'Tidak dicatat'}</p></div><div><span class="text-slate-500">SPBU/Lokasi</span><p class="text-white font-semibold">${esc(x.station||'Tidak dicatat')}</p></div></div>
-      ${x.notes?`<p class="text-[10px] text-slate-400 border-t border-slate-700 pt-2">${esc(x.notes)}</p>`:''}
-      <div class="flex justify-end gap-2"><button type="button" onclick="dayRideFuelDelete('${esc(x.id)}')" class="text-[10px] text-rose-400 px-2 py-1">Hapus catatan</button></div>
-    </article>`).join('');
-  };
-  window.dayRideFuelAdd=function(){
-    const get=id=>document.getElementById(id);
-    const date=get('fuelDate').value, amount=Number(get('fuelAmount').value), price=Number(get('fuelPrice').value), liters=Number(get('fuelLiters').value), odo=Number(get('fuelOdo').value);
-    if(!date||amount<=0||price<=0||liters<=0){get('fuelFormMessage').textContent='Lengkapi tanggal, total pembayaran, harga per liter, dan jumlah liter dengan benar.';return;}
-    const rows=read();
-    rows.push({id:'fuel-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),date:new Date(date).toISOString(),odometer:odo>0?odo:0,amount,pricePerLiter:price,liters,fullTank:get('fuelFull').value==='yes',fuelType:get('fuelType').value,station:get('fuelStation').value.trim(),notes:get('fuelNotes').value.trim(),source:'manual'});
-    try{write(rows);get('fuelFormMessage').textContent='Catatan BBM berhasil disimpan.';get('fuelOdo').value='';get('fuelAmount').value='';get('fuelPrice').value='';get('fuelLiters').value='';get('fuelStation').value='';get('fuelNotes').value='';get('fuelFull').value='no';dayRideFuelRender();}
-    catch(e){get('fuelFormMessage').textContent='Gagal menyimpan. Penyimpanan browser mungkin penuh. Data formulir belum dibersihkan.';}
-  };
-  window.dayRideFuelDelete=function(id){
-    if(!confirm('Hapus catatan BBM ini? Tindakan ini tidak dapat dibatalkan.'))return;
-    write(read().filter(x=>String(x.id)!==String(id)));dayRideFuelRender();
-  };
-  window.dayRideFuelRefresh=function(){dayRideFuelRender();};
-  function addPageAndNav(){
-    const host=document.getElementById('dayRidePageHost');if(!host)return false;
-    buildPage();
-    const original=window.dayRideNavigate;
-    if(typeof original==='function'&&!original.__fuelWrapped){
-      const wrapped=function(id){if(id==='fuel'){host.querySelectorAll('.dayride-page').forEach(p=>p.classList.toggle('is-active',p.dataset.page==='fuel'));document.querySelectorAll('[data-page-link]').forEach(b=>b.classList.toggle('is-current',b.dataset.pageLink==='fuel'));window.__dayRideCurrentPage='fuel';window.dayRideToggleDrawer(false);window.scrollTo({top:0,behavior:'auto'});dayRideFuelRender();return;}return original(id);};
-      wrapped.__fuelWrapped=true;window.dayRideNavigate=wrapped;
-    }
-    document.querySelectorAll('#dayRideDrawer [data-page-link="fuel"]').forEach(b=>b.dataset.pageLink='fuel');
-    return true;
-  }
-  if(!addPageAndNav()){let tries=0;const timer=setInterval(()=>{tries++;if(addPageAndNav()||tries>30)clearInterval(timer);},100);}
-  window.addEventListener('storage',e=>{if(e.key===KEY&&window.__dayRideCurrentPage==='fuel')dayRideFuelRender();});
-})();
-</script>
 </body>
 </html>
 
@@ -7618,3 +7475,44 @@ async function dayRideRunResilienceTest() {
 #dayRidePageHost [data-page="wallet"] .dayride-page-back,
 #dayRidePageHost [data-page="reports"] .dayride-page-back { display:none !important; }
 </style>
+<script id="dayRideAllTimeFuelV30">
+(function(){
+ const KEY='daysride_fuel_history_alltime_v1';
+ const $=id=>document.getElementById(id);
+ const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
+ const write=v=>localStorage.setItem(KEY,JSON.stringify(v));
+ const money=n=>'Rp '+(Number(n)||0).toLocaleString('id-ID');
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function render(){
+  const all=read().sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(!$('drFuelHistory'))return;
+  $('drFuelCount').textContent=all.length+' catatan sepanjang masa';
+  $('drFuelCost').textContent=money(all.reduce((a,x)=>a+Number(x.amount||0),0));
+  $('drFuelLiters').textContent=all.reduce((a,x)=>a+Number(x.liters||0),0).toFixed(2)+' L';
+  const years=[...new Set(all.map(x=>new Date(x.date).getFullYear()).filter(Number.isFinite))].sort((a,b)=>b-a);
+  const sel=$('drFuelYear'),prev=sel.value;
+  sel.innerHTML='<option value="all">Semua tahun</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  if(years.map(String).includes(prev))sel.value=prev;
+  const q=($('drFuelFilter').value||'').toLowerCase(),year=sel.value;
+  const rows=all.filter(x=>(year==='all'||String(new Date(x.date).getFullYear())===year)&&[x.type,x.station,x.note].join(' ').toLowerCase().includes(q));
+  if(!rows.length){$('drFuelHistory').innerHTML='<p class="text-center opacity-60 text-xs py-4">Belum ada aktivitas yang cocok.</p>';return}
+  const groups={};
+  rows.forEach(x=>{const k=new Date(x.date).toLocaleDateString('id-ID',{month:'long',year:'numeric'});(groups[k]??=[]).push(x)});
+  $('drFuelHistory').innerHTML=Object.entries(groups).map(([month,items])=>`<div class="pt-2"><h4 class="text-xs font-extrabold text-cyan-300 border-b border-slate-600 pb-2">${safe(month)}</h4><div class="space-y-2 mt-2">${items.map(x=>`<article class="rounded-xl border border-slate-700 bg-slate-900/50 p-3"><div class="flex justify-between gap-2"><div><b class="text-sm">${safe(x.type)}</b><p class="text-[10px] opacity-60">${safe(new Date(x.date).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}))}</p></div><b class="text-amber-300 text-sm">${money(x.amount)}</b></div><div class="grid grid-cols-2 gap-2 mt-2 text-xs"><div>Volume<br><b>${Number(x.liters).toFixed(3)} L</b></div><div>Harga/L<br><b>${money(x.price)}</b></div><div>Odometer<br><b>${x.odo?Number(x.odo).toLocaleString('id-ID')+' KM':'—'}</b></div><div>SPBU<br><b>${safe(x.station||'—')}</b></div></div>${x.full?'<p class="text-[10px] text-emerald-300 mt-2">Pengisian full tank</p>':''}${x.note?`<p class="text-xs opacity-70 mt-2">${safe(x.note)}</p>`:''}<div class="flex justify-end mt-2"><button type="button" onclick="dayRideFuelDeleteV30('${safe(x.id)}')" class="text-xs text-rose-400">Hapus</button></div></article>`).join('')}</div></div>`).join('');
+ }
+ window.dayRideFuelSaveV30=function(){
+  const date=$('drFuelDate').value,amount=Number($('drFuelAmount').value),price=Number($('drFuelPrice').value),liters=Number($('drFuelVolume').value);
+  if(!date||amount<=0||price<=0||liters<=0){$('drFuelMsg').textContent='Lengkapi tanggal, biaya, harga/liter, dan volume.';return}
+  const rows=read();rows.push({id:'fuel-'+Date.now(),date:new Date(date).toISOString(),odo:Number($('drFuelOdo').value)||0,amount,price,liters,type:$('drFuelType').value,station:$('drFuelStation').value.trim(),note:$('drFuelNote').value.trim(),full:$('drFuelFull').checked});
+  try{write(rows);['drFuelOdo','drFuelAmount','drFuelPrice','drFuelVolume','drFuelStation','drFuelNote'].forEach(id=>$(id).value='');$('drFuelFull').checked=false;$('drFuelMsg').textContent='Tersimpan. Riwayat tetap ada sepanjang masa.';render()}
+  catch(e){$('drFuelMsg').textContent='Gagal menyimpan. Data masih ada di formulir; periksa ruang penyimpanan.'}
+ };
+ window.dayRideFuelDeleteV30=function(id){if(!confirm('Hapus aktivitas BBM ini?'))return;write(read().filter(x=>x.id!==id));render()};
+ document.addEventListener('input',e=>{if(e.target?.id==='drFuelFilter')render()});
+ document.addEventListener('change',e=>{if(e.target?.id==='drFuelYear')render()});
+ const d=new Date(),local=new Date(d.getTime()-d.getTimezoneOffset()*60000);
+ document.addEventListener('DOMContentLoaded',()=>{if($('drFuelDate'))$('drFuelDate').value=local.toISOString().slice(0,16);render()});
+ const original=window.dayRideNavigate;
+ if(typeof original==='function'&&!original.__fuelV30){window.dayRideNavigate=function(id){original(id);if(id==='fuel')render()};window.dayRideNavigate.__fuelV30=true}
+})();
+</script>
