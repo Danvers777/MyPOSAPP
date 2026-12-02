@@ -8243,3 +8243,106 @@ async function dayRideRunResilienceTest() {
 })();
 </script>
 
+
+<script id="dayRideFuelEditIdSyncV46">
+(function(){
+ const $=id=>document.getElementById(id);
+ const KEY='daysride_fuel_history_alltime_v1';
+ function readRows(){
+   try{const rows=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(rows)?rows:[]}
+   catch(_){return []}
+ }
+ // Keep the active form editor ID and the final finance handler's ID in sync.
+ const previousEdit=window.dayRideFuelEditV35;
+ if(typeof previousEdit==='function'&&!previousEdit.__idSyncV46){
+   const edit=function(id){
+     const key=String(id);
+     const item=readRows().find(x=>String(x.id)===key);
+     if(!item){alert('Catatan BBM tidak ditemukan.');return}
+     previousEdit(id);
+     window.__dayRideFuelEditingIdV38=key;
+     window.__dayRideFuelEditingIdV42=key;
+     // The final save handler uses this selected wallet when updating the linked expense.
+     if($('drFuelWallet')&&item.wallet&&window.walletConfigs?.[item.wallet]){
+       $('drFuelWallet').value=item.wallet;
+     }
+     if($('drFuelFormTitle'))$('drFuelFormTitle').textContent='Edit aktivitas pengisian';
+     if($('drFuelSaveBtn'))$('drFuelSaveBtn').textContent='Simpan perubahan BBM';
+     if($('drFuelCancelEdit'))$('drFuelCancelEdit').hidden=false;
+   };
+   edit.__idSyncV46=true;
+   window.dayRideFuelEditV35=edit;
+ }
+ const previousCancel=window.dayRideFuelCancelEditV35;
+ window.dayRideFuelCancelEditV35=function(){
+   window.__dayRideFuelEditingIdV38=null;
+   window.__dayRideFuelEditingIdV42=null;
+   if(typeof previousCancel==='function')previousCancel();
+   if($('drFuelFormTitle'))$('drFuelFormTitle').textContent='Tambah aktivitas pengisian';
+   if($('drFuelSaveBtn'))$('drFuelSaveBtn').textContent='Simpan aktivitas BBM';
+   if($('drFuelCancelEdit'))$('drFuelCancelEdit').hidden=true;
+ };
+})();
+</script>
+
+
+<script id="dayRideFuelDeleteRepairV47">
+(function(){
+ const KEY='daysride_fuel_history_alltime_v1';
+ const money=n=>'Rp '+(Number(n)||0).toLocaleString('id-ID');
+ window.dayRideFuelDeleteV30=function(id){
+   const key=String(id);
+   let rows;
+   try{
+     const raw=localStorage.getItem(KEY);
+     rows=raw?JSON.parse(raw):[];
+     if(!Array.isArray(rows))throw new Error('Format riwayat BBM tidak valid');
+   }catch(e){alert('Riwayat BBM tidak dapat dibaca. Tidak ada data yang diubah.');return}
+   const item=rows.find(x=>String(x.id)===key);
+   if(!item){alert('Catatan BBM tidak ditemukan. Muat ulang halaman lalu coba lagi.');return}
+   const related=(window.transactions||[]).filter(t=>String(t.fuelHistoryId||'')===key);
+   const restore=related.reduce((sum,t)=>sum+Number(t.amount||t.totalPrice||0),0);
+   const walletNames=[...new Set(related.map(t=>window.walletConfigs?.[t.wallet]?.label||t.wallet||'sumber dana tidak diketahui'))].join(', ');
+   if(!confirm('Hapus catatan BBM '+new Date(item.date).toLocaleDateString('id-ID')+' sebesar '+money(item.amount)+'?'+
+      (related.length?'\nSaldo akan dikembalikan '+money(restore)+' ke: '+walletNames:'\nTidak ditemukan transaksi keuangan terkait; hanya catatan BBM yang dihapus.')+
+      '\nTindakan ini tidak dapat dibatalkan.'))return;
+   const clone=v=>JSON.parse(JSON.stringify(v));
+   const beforeW=clone(window.wallets||{}),beforeT=clone(window.transactions||[]),beforeL=clone(window.walletLogs||[]);
+   const beforeFuel=localStorage.getItem(KEY);
+   try{
+     // Restore every linked charge (not just the first one) before removing links.
+     related.forEach(tx=>{
+       const w=tx.wallet,amount=Number(tx.amount||tx.totalPrice||0);
+       if(!w||!Object.prototype.hasOwnProperty.call(window.wallets||{},w))throw new Error('Kantong sumber dana transaksi tidak ditemukan');
+       const old=Number(window.wallets[w])||0;
+       window.wallets[w]=old+amount;
+       (window.walletLogs||(window.walletLogs=[])).unshift({
+         id:Date.now()*1000+(window.walletLogs.length%1000),
+         walletKey:w,oldBal:old,newBal:old+amount,
+         note:'Penghapusan catatan BBM · pengembalian saldo',
+         date:new Date().toISOString()
+       });
+     });
+     window.transactions=(window.transactions||[]).filter(t=>String(t.fuelHistoryId||'')!==key);
+     localStorage.setItem(KEY,JSON.stringify(rows.filter(x=>String(x.id)!==key)));
+     if(typeof window.saveLocalStorage!=='function')throw new Error('Fungsi penyimpanan keuangan tidak tersedia');
+     window.saveLocalStorage();
+     if(String(window.__dayRideFuelEditingIdV38||'')===key||String(window.__dayRideFuelEditingIdV42||'')===key){
+       window.__dayRideFuelEditingIdV38=null;window.__dayRideFuelEditingIdV42=null;
+       if(typeof window.dayRideFuelCancelEditV35==='function')window.dayRideFuelCancelEditV35();
+     }
+     if(typeof window.updateUI==='function')window.updateUI();
+     if(typeof window.dayRideFuelRenderV30==='function')window.dayRideFuelRenderV30();
+     document.dispatchEvent(new Event('dayride:fuel-updated'));
+     const msg=document.getElementById('drFuelMsg');
+     if(msg)msg.textContent='Catatan BBM dihapus. '+(related.length?money(restore)+' dikembalikan ke sumber dana.':'Tidak ada transaksi terkait yang perlu dikembalikan.');
+   }catch(e){
+     window.wallets=beforeW;window.transactions=beforeT;window.walletLogs=beforeL;
+     try{if(beforeFuel===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,beforeFuel)}catch(_){}
+     try{if(typeof window.saveLocalStorage==='function')window.saveLocalStorage()}catch(_){}
+     alert('Gagal menghapus catatan BBM: '+(e.message||'kesalahan penyimpanan')+'. Data dan saldo dipulihkan.');
+   }
+ };
+})();
+</script>
+
