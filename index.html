@@ -2507,6 +2507,7 @@ body { overscroll-behavior-y:contain; }
         Object.defineProperty(window, 'wallets', { configurable: true, get: () => wallets, set: v => { if (v && typeof v === 'object') wallets = v; } });
         Object.defineProperty(window, 'walletConfigs', { configurable: true, get: () => walletConfigs, set: v => { if (v && typeof v === 'object') walletConfigs = v; } });
         Object.defineProperty(window, 'transactions', { configurable: true, get: () => transactions, set: v => { if (Array.isArray(v)) transactions = v; } });
+        Object.defineProperty(window, 'walletLogs', { configurable: true, get: () => walletLogs, set: v => { if (Array.isArray(v)) walletLogs = v; } });
 
         let currentType = 'income';
         let activeAdjustWalletKey = '';
@@ -7821,6 +7822,90 @@ async function dayRideRunResilienceTest() {
 })();
 </script>
 
+
+
+<script id="dayRideBikeCareWalletAccountingV43">
+(function(){
+ const $=id=>document.getElementById(id);
+ const fmt=n=>'Rp '+(Number(n)||0).toLocaleString('id-ID');
+ const clone=o=>JSON.parse(JSON.stringify(o||{}));
+ function logWalletDiff(before, note){
+   const after=window.wallets||{}, logs=window.walletLogs;
+   if(!Array.isArray(logs)) throw new Error('Riwayat mutasi saldo tidak tersedia');
+   Object.keys(after).forEach(key=>{
+     const oldValue=Number(before[key])||0, newValue=Number(after[key])||0;
+     if(oldValue!==newValue) logs.unshift({
+       id:Date.now()*1000+(logs.length%1000),
+       walletKey:key,oldBal:oldValue,newBal:newValue,
+       note:note+' · '+(window.walletConfigs?.[key]?.label||key),
+       date:new Date().toISOString()
+     });
+   });
+ }
+ function persistLogs(){
+   if(typeof saveLocalStorage!=='function')throw new Error('Penyimpanan keuangan tidak tersedia');
+   saveLocalStorage();
+ }
+ function showError(id,msg){const el=$(id);if(el)el.textContent=msg;}
+
+ // Wrap the existing, tested BBM transaction handler instead of replacing its
+ // data model. Confirmation occurs before the original handler mutates anything.
+ const originalFuelSave=window.dayRideFuelSaveV30;
+ if(typeof originalFuelSave==='function'&&!originalFuelSave.__confirmedV43){
+   const wrappedFuelSave=function(){
+     const date=$('drFuelDate')?.value, amount=Number(String($('drFuelAmount')?.value||'').replace(/\./g,'').replace(',','.'))||0;
+     const wallet=$('drFuelWallet')?.value;
+     if(!date||amount<=0||!wallet){originalFuelSave();return}
+     const label=window.walletConfigs?.[wallet]?.label||wallet;
+     const before=clone(window.wallets), txBefore=clone(window.transactions);
+     const editId=window.__dayRideFuelEditingIdV38;
+     const msgBefore=$('drFuelMsg')?.textContent||'';
+     if(!confirm((editId?'Simpan perubahan':'Simpan pengisian')+' BBM sebesar '+fmt(amount)+' dari '+label+'? Saldo kantong akan disesuaikan dan riwayat mutasi dicatat.'))return;
+     originalFuelSave();
+     const msg=$('drFuelMsg')?.textContent||'';
+     if(/tersimpan|berhasil/i.test(msg)&&!/gagal|tidak tersimpan/i.test(msg)){
+       try{logWalletDiff(before,'Pengisian BBM');persistLogs()}
+       catch(e){
+         window.wallets=before;window.transactions=txBefore;
+         try{persistLogs()}catch(_){}
+         showError('drFuelMsg','Gagal mencatat mutasi saldo: '+e.message+'. Perubahan saldo dibatalkan; periksa penyimpanan.');
+       }
+     }
+   };
+   wrappedFuelSave.__confirmedV43=true;
+   window.dayRideFuelSaveV30=wrappedFuelSave;
+ }
+
+ // Existing maintenance handler already validates the wallet, confirms before
+ // save, deducts the selected wallet and persists the transaction. Add the
+ // missing wallet mutation history around that handler.
+ const originalMaintSave=window.dayRideSaveBikeMaintenanceV37;
+ if(typeof originalMaintSave==='function'&&!originalMaintSave.__walletLogV43){
+   const wrappedMaintSave=function(){
+     const date=$('bikeMaintDate')?.value;
+     const amount=Number(String($('bikeMaintAmount')?.value||'').replace(/\./g,'').replace(',','.'))||0;
+     const wallet=$('bikeMaintWallet')?.value;
+     if(!date||amount<=0||!wallet){originalMaintSave();return}
+     const before=clone(window.wallets),txBefore=clone(window.transactions),logsBefore=clone(window.walletLogs);
+     const msgBefore=$('bikeMaintMsg')?.textContent||'';
+     // The original V37 handler asks for confirmation itself.
+     originalMaintSave();
+     const msg=$('bikeMaintMsg')?.textContent||'';
+     if(/tersimpan|berhasil/i.test(msg)&&!/gagal|tidak tersimpan/i.test(msg)){
+       try{logWalletDiff(before,'Perawatan motor');persistLogs()}
+       catch(e){
+         window.wallets=before;window.transactions=txBefore;window.walletLogs=logsBefore;
+         try{persistLogs()}catch(_){}
+         showError('bikeMaintMsg','Gagal mencatat mutasi saldo: '+e.message+'. Perubahan dibatalkan; periksa penyimpanan.');
+       }
+     }
+   };
+   wrappedMaintSave.__walletLogV43=true;
+   window.dayRideSaveBikeMaintenanceV37=wrappedMaintSave;
+ }
+})();
+</script>
+
 </body>
 </html>
 
@@ -8034,4 +8119,96 @@ async function dayRideRunResilienceTest() {
  border:1px solid var(--dr-border,rgba(148,163,184,.35)) !important;
 }
 </style>
+
+
+<script id="dayRideFinalFinanceHandlersV44">
+(function(){
+ const $=id=>document.getElementById(id);
+ const num=id=>{const v=String($(id)?.value||'').trim().replace(/\./g,'').replace(',','.');const n=Number(v);return Number.isFinite(n)?n:0};
+ const money=n=>'Rp '+(Number(n)||0).toLocaleString('id-ID');
+ const clone=v=>JSON.parse(JSON.stringify(v));
+ const wallets=()=>window.wallets||{};
+ const configs=()=>window.walletConfigs||{};
+ const txs=()=>window.transactions||[];
+ const logs=()=>window.walletLogs||[];
+ const save=()=>{if(typeof window.saveLocalStorage!=='function')throw new Error('Fungsi simpan keuangan tidak tersedia');window.saveLocalStorage()};
+ function mutate(wallet,delta){
+   if(!Object.prototype.hasOwnProperty.call(wallets(),wallet))throw new Error('Sumber dana tidak ditemukan');
+   const old=Number(wallets()[wallet])||0;
+   if(delta<0&&old < -delta)throw new Error('Saldo sumber dana tidak mencukupi');
+   wallets()[wallet]=old+delta;
+   logs().unshift({id:Date.now()*1000+(logs().length%1000),walletKey:wallet,oldBal:old,newBal:old+delta,note:'Bike Care · '+(configs()[wallet]?.label||wallet),date:new Date().toISOString()});
+ }
+ function renderFinance(){
+   if(typeof window.updateUI==='function')window.updateUI();
+   if(typeof window.dayRideFuelRenderV30==='function')window.dayRideFuelRenderV30();
+   document.dispatchEvent(new Event('dayride:fuel-updated'));
+ }
+ // Fuel: force confirmation at the actual final handler, then create linked expense + wallet log.
+ window.dayRideFuelSaveV30=function(){
+   const date=$('drFuelDate')?.value,amount=num('drFuelAmount'),price=num('drFuelPrice'),wallet=$('drFuelWallet')?.value;
+   const liters=amount>0&&price>0?amount/price:0;
+   const editId=window.__dayRideFuelEditingIdV38??window.__dayRideFuelEditingIdV42??null;
+   const key='daysride_fuel_history_alltime_v1';
+   const rows=(()=>{try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[]}catch(_){return null}})();
+   if(!date||amount<=0||price<=0||liters<=0||!wallet||!Object.prototype.hasOwnProperty.call(wallets(),wallet)||!rows){if($('drFuelMsg'))$('drFuelMsg').textContent='Lengkapi tanggal, biaya, harga/liter, dan sumber dana yang valid.';return}
+   const old=editId!==null?rows.find(x=>String(x.id)===String(editId)):null;
+   if(editId!==null&&!old){$('drFuelMsg').textContent='Catatan BBM yang diedit tidak ditemukan. Data tidak diubah.';return}
+   const label=configs()[wallet]?.label||wallet;
+   if(!confirm((old?'Simpan perubahan':'Simpan pengisian')+' BBM '+money(amount)+' dari '+label+'? Saldo akan dipotong dan dicatat di Riwayat Mutasi Saldo.'))return;
+   const beforeW=clone(wallets()),beforeT=clone(txs()),beforeL=clone(logs()),beforeRaw=localStorage.getItem(key);
+   try{
+     const id=old?old.id:'fuel-'+Date.now();
+     const item={...(old||{}),id,date:new Date(date).toISOString(),odo:num('drFuelOdo'),amount,price,liters,type:$('drFuelType')?.value||'Pertalite',station:$('drFuelStation')?.value.trim()||'',note:$('drFuelNote')?.value.trim()||'',full:!!$('drFuelFull')?.checked,wallet};
+     const linked=txs().find(t=>String(t.fuelHistoryId||'')===String(id));
+     if(linked){
+       const oldWallet=linked.wallet,oldAmount=Number(linked.amount||linked.totalPrice||old.amount||0);
+       mutate(oldWallet,oldAmount);
+       mutate(wallet,-amount);
+       Object.assign(linked,{wallet,amount,totalPrice:amount,fuelPrice:price,fuelType:item.type,odometer:item.odo,date:item.date,note:item.note,category:'Bensin',type:'expense'});
+     }else{
+       mutate(wallet,-amount);
+       txs().unshift({id:'fuel-expense-'+id,fuelHistoryId:id,type:'expense',category:'Bensin',wallet,amount,totalPrice:amount,fuelPrice:price,fuelType:item.type,odometer:item.odo,date:item.date,note:item.note,fullTank:item.full});
+     }
+     const i=rows.findIndex(x=>String(x.id)===String(id));if(i>=0)rows[i]=item;else rows.push(item);
+     localStorage.setItem(key,JSON.stringify(rows));save();
+     window.__dayRideFuelEditingIdV38=null;window.__dayRideFuelEditingIdV42=null;
+     ['drFuelOdo','drFuelAmount','drFuelPrice','drFuelVolume','drFuelStation','drFuelNote'].forEach(id=>{if($(id))$(id).value=''});
+     if($('drFuelFull'))$('drFuelFull').checked=false;
+     if($('drFuelCancelEdit'))$('drFuelCancelEdit').hidden=true;
+     if($('drFuelFormTitle'))$('drFuelFormTitle').textContent='Tambah aktivitas pengisian';
+     if($('drFuelSaveBtn'))$('drFuelSaveBtn').textContent='Simpan aktivitas BBM';
+     $('drFuelMsg').textContent='Tersimpan. '+money(amount)+' dipotong dari '+label+' dan tercatat di Riwayat Mutasi Saldo.';
+     renderFinance();
+   }catch(e){
+     window.wallets=beforeW;window.transactions=beforeT;window.walletLogs=beforeL;
+     try{if(beforeRaw===null)localStorage.removeItem(key);else localStorage.setItem(key,beforeRaw)}catch(_){}
+     try{save()}catch(_){}
+     $('drFuelMsg').textContent='Gagal menyimpan: '+e.message+'. Perubahan saldo dibatalkan.';
+   }
+ };
+ // Maintenance: one explicit confirmation; wallet, transaction and mutation log saved together.
+ window.dayRideSaveBikeMaintenanceV37=function(){
+   const date=$('bikeMaintDate')?.value,amount=num('bikeMaintAmount'),wallet=$('bikeMaintWallet')?.value;
+   const odo=num('bikeMaintOdo'),nextOdo=num('bikeMaintNextOdo');
+   if(!date||amount<=0||!wallet||!Object.prototype.hasOwnProperty.call(wallets(),wallet)||!configs()[wallet]){$('bikeMaintMsg').textContent='Lengkapi tanggal, biaya, dan sumber dana yang valid.';return}
+   const label=configs()[wallet].label||wallet;
+   if((Number(wallets()[wallet])||0)<amount){$('bikeMaintMsg').textContent='Saldo '+label+' tidak mencukupi.';return}
+   const type=$('bikeMaintType')?.value||'Perawatan motor';
+   if(!confirm('Konfirmasi simpan perawatan motor\\n'+type+'\\nBiaya: '+money(amount)+'\\nSumber dana: '+label+'\\n\\nSaldo kantong akan dikurangi dan riwayat mutasi dibuat.'))return;
+   const beforeW=clone(wallets()),beforeT=clone(txs()),beforeL=clone(logs());
+   try{
+     const tx={id:'maint-'+Date.now(),type:'expense',category:'Perawatan Motor',maintenanceType:type,maintenanceOdo:odo,maintenanceNextOdo:nextOdo,maintenanceNextDate:$('bikeMaintNextDate')?.value||'',maintenanceShop:$('bikeMaintShop')?.value.trim()||'',maintenanceDetails:$('bikeMaintDetails')?.value.trim()||'',maintenanceNote:$('bikeMaintNote')?.value.trim()||'',wallet,amount,totalPrice:amount,cashGiven:0,changeGiven:0,odometer:odo,nextKm:nextOdo,note:$('bikeMaintNote')?.value.trim()||'',date:new Date(date).toISOString()};
+     mutate(wallet,-amount);txs().unshift(tx);save();
+     ['bikeMaintOdo','bikeMaintAmount','bikeMaintShop','bikeMaintNextOdo','bikeMaintNextDate','bikeMaintDetails','bikeMaintNote'].forEach(id=>{if($(id))$(id).value=''});
+     $('bikeMaintMsg').textContent='Tersimpan. '+money(amount)+' dipotong dari '+label+' dan tercatat di Riwayat Mutasi Saldo.';
+     renderFinance();
+   }catch(e){
+     window.wallets=beforeW;window.transactions=beforeT;window.walletLogs=beforeL;
+     try{save()}catch(_){}
+     $('bikeMaintMsg').textContent='Gagal menyimpan: '+e.message+'. Saldo dan transaksi dikembalikan.';
+   }
+ };
+})();
+</script>
 
