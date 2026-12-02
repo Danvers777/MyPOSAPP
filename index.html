@@ -4125,7 +4125,7 @@ body { overscroll-behavior-y:contain; }
                     let tipBadgeText = '';
                     if (isInc && Number(t.tipAmount) > 0) tipBadgeText = `<span class="dr-tip-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-extrabold mt-1"><i class="fa-solid fa-hand-holding-dollar"></i><span>Tip: +Rp ${Number(t.tipAmount).toLocaleString('id-ID')}</span></span>`;
                     html += `
-                    <div onclick="openEditTxModal(${t.id})" class="bg-slate-900 p-3 rounded-xl border border-slate-800 hover:border-slate-700 cursor-pointer transition flex justify-between items-center text-xs group">
+                    <div onclick="dayRideOpenHistoryTx('${encodeURIComponent(String(t.id))}')" class="bg-slate-900 p-3 rounded-xl border border-slate-800 hover:border-slate-700 cursor-pointer transition flex justify-between items-center text-xs group">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="tx-icon-box bg-slate-950 border border-slate-800 rounded-lg shrink-0">${transactionIconMarkup}</div>
                             <div class="space-y-0.5 min-w-0">
@@ -4136,9 +4136,9 @@ body { overscroll-behavior-y:contain; }
                         <div class="text-right shrink-0">
                             <div class="font-extrabold ${isInc ? 'text-emerald-400' : 'text-rose-400'} text-sm sm:text-base">${isInc ? '+' : '−'} Rp ${(isInc ? Number(t.netIncome || 0) : Number(t.amount || 0)).toLocaleString('id-ID')}</div>
                             <div class="dr-tx-actions flex items-center justify-end gap-2 mt-2" onclick="event.stopPropagation()">
-                                <button type="button" onclick="openEditTxModal(${t.id})" title="Edit" aria-label="Edit transaksi" class="dr-tx-action-btn hover:text-emerald-500"><i class="fa-solid fa-pen"></i></button>
+                                <button type="button" onclick="dayRideOpenHistoryTx('${encodeURIComponent(String(t.id))}')" title="Edit" aria-label="Edit transaksi" class="dr-tx-action-btn hover:text-emerald-500"><i class="fa-solid fa-pen"></i></button>
                                 <button type="button" onclick="openReceiptModal(${t.id})" title="Struk" aria-label="Cetak struk" class="dr-tx-action-btn hover:text-cyan-500"><i class="fa-solid fa-print"></i></button>
-                                <button type="button" onclick="deleteTx(${t.id})" title="Hapus" aria-label="Hapus transaksi" class="dr-tx-action-btn dr-delete-action hover:text-rose-500"><i class="fa-solid fa-trash"></i></button>
+                                <button type="button" onclick="dayRideDeleteHistoryTx('${encodeURIComponent(String(t.id))}')" title="Hapus" aria-label="Hapus transaksi" class="dr-tx-action-btn dr-delete-action hover:text-rose-500"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </div>
                     </div>`;
@@ -8208,6 +8208,37 @@ async function dayRideRunResilienceTest() {
      try{save()}catch(_){}
      $('bikeMaintMsg').textContent='Gagal menyimpan: '+e.message+'. Saldo dan transaksi dikembalikan.';
    }
+ };
+})();
+</script>
+
+
+<script id="dayRideFuelHistoryTransactionBridgeV45">
+(function(){
+ function findTx(id){return (window.transactions||[]).find(t=>String(t.id)===String(id));}
+ window.dayRideOpenHistoryTx=function(encodedId){
+   const id=decodeURIComponent(String(encodedId||''));
+   const tx=findTx(id);
+   if(!tx)return alert('Transaksi tidak ditemukan.');
+   if(tx.fuelHistoryId){
+     if(typeof window.dayRideNavigate==='function')window.dayRideNavigate('fuel');
+     if(typeof window.dayRideFuelEditV35==='function'){
+       window.dayRideFuelEditV35(String(tx.fuelHistoryId));
+     }else alert('Form edit aktivitas BBM belum tersedia. Buka menu Bike Care/BBM lalu coba lagi.');
+     return;
+   }
+   if(typeof window.openEditTxModal==='function')window.openEditTxModal(tx.id);
+ };
+ window.dayRideDeleteHistoryTx=function(encodedId){
+   const id=decodeURIComponent(String(encodedId||''));
+   const tx=findTx(id);
+   if(!tx)return alert('Transaksi tidak ditemukan.');
+   if(tx.fuelHistoryId){
+     if(typeof window.dayRideFuelDeleteV30==='function')window.dayRideFuelDeleteV30(String(tx.fuelHistoryId));
+     else alert('Fungsi hapus riwayat BBM belum tersedia.');
+     return;
+   }
+   if(typeof window.deleteTx==='function')window.deleteTx(tx.id);
  };
 })();
 </script>
