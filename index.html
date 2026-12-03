@@ -8346,3 +8346,103 @@ async function dayRideRunResilienceTest() {
 })();
 </script>
 
+
+<script id="dayRideFuelDeduplicateRepairV48">
+(function(){
+ const KEY='daysride_fuel_history_alltime_v1';
+ const QUARANTINE='daysride_fuel_duplicate_review_v48';
+ const minute=value=>{
+   const d=new Date(value);
+   return Number.isFinite(d.getTime())?Math.floor(d.getTime()/60000):0;
+ };
+ const norm=value=>String(value??'').trim().toLowerCase().replace(/\s+/g,' ');
+ const amount=x=>Math.round(Number(x.amount||x.totalPrice||0));
+ const price=x=>Math.round(Number(x.price||x.fuelPrice||0));
+ const odo=x=>Math.round(Number(x.odo||x.odometer||0));
+ const liters=x=>Math.round(Number(x.liters||((amount(x)&&price(x))?amount(x)/price(x):0))*100)/100;
+ // A fill-up fingerprint deliberately excludes station/note: legacy imports often lack them.
+ const fingerprint=x=>[
+   minute(x.date),amount(x),price(x),odo(x),liters(x),
+   norm(x.type||x.fuelType||'Pertalite')
+ ].join('|');
+ function safeRead(){
+   const raw=localStorage.getItem(KEY);
+   if(raw===null)return [];
+   const rows=JSON.parse(raw);
+   if(!Array.isArray(rows))throw new Error('Format riwayat BBM tidak valid');
+   return rows;
+ }
+ function txRows(){
+   let all=[];
+   try{
+     if(typeof window.getAllKmHistoryTransactions==='function')all=window.getAllKmHistoryTransactions()||[];
+     else all=(window.transactions||[]).slice();
+   }catch(_){all=(window.transactions||[]).slice()}
+   return all.filter(t=>t&&t.type==='expense'&&String(t.category||'').toLowerCase()==='bensin');
+ }
+ function dedupe(){
+   let rows=safeRead();
+   const txs=txRows();
+   const txByFingerprint=new Map();
+   txs.forEach(t=>{
+     const fp=fingerprint(t);
+     if(!txByFingerprint.has(fp))txByFingerprint.set(fp,t);
+   });
+   // Prefer a complete manually recorded row over its legacy-import twin.
+   const groups=new Map();
+   rows.forEach((r,index)=>{
+     const fp=fingerprint(r);
+     if(!groups.has(fp))groups.set(fp,[]);
+     groups.get(fp).push({...r,__index:index});
+   });
+   const kept=[],removed=[];
+   groups.forEach(group=>{
+     group.sort((a,b)=>{
+       const score=x=>(x.legacy?0:10)+(x.wallet?4:0)+(x.station?2:0)+(x.note&&!String(x.note).startsWith('Diimpor dari transaksi')?1:0);
+       return score(b)-score(a)||a.__index-b.__index;
+     });
+     const winner=group[0],tx=txByFingerprint.get(fingerprint(winner));
+     if(tx&&!winner.sourceId)winner.sourceId=String(tx.id??'');
+     delete winner.__index;kept.push(winner);
+     group.slice(1).forEach(x=>{delete x.__index;removed.push(x)});
+   });
+   if(removed.length){
+     // Keep a recoverable copy of merged duplicate rows; do not silently discard them.
+     let prior=[];try{prior=JSON.parse(localStorage.getItem(QUARANTINE)||'[]');if(!Array.isArray(prior))prior=[]}catch(_){}
+     localStorage.setItem(QUARANTINE,JSON.stringify(prior.concat(removed.map(x=>({...x,_quarantinedAt:new Date().toISOString(),_reason:'Exact duplicate fill-up fingerprint'})))));
+     localStorage.setItem(KEY,JSON.stringify(kept));
+   }
+   return {removed:removed.length,kept:kept.length};
+ }
+ // De-duplicate legacy transaction feed too, so migration cannot re-import twins.
+ const oldGet=window.getAllKmHistoryTransactions;
+ if(typeof oldGet==='function'&&!oldGet.__dedupeV48){
+   const wrapped=function(){
+     const list=oldGet.apply(this,arguments)||[],seen=new Set();
+     return list.filter(t=>{
+       if(!t||t.type!=='expense'||String(t.category||'').toLowerCase()!=='bensin')return true;
+       const fp=fingerprint(t);if(seen.has(fp))return false;seen.add(fp);return true;
+     });
+   };
+   wrapped.__dedupeV48=true;window.getAllKmHistoryTransactions=wrapped;
+ }
+ // Run before the original fuel page renders/migrates legacy rows.
+ const oldNavigate=window.dayRideNavigate;
+ if(typeof oldNavigate==='function'&&!oldNavigate.__fuelDedupeV48){
+   const wrapped=function(id){
+     if(id==='fuel'){
+       try{
+         const result=dedupe();
+         if(result.removed)console.info('Day’s Ride: '+result.removed+' duplikat BBM dipindahkan ke cadangan pemulihan.');
+       }catch(e){console.error('Deduplikasi BBM dibatalkan; data tidak diubah:',e);alert('Riwayat BBM tidak dapat diperiksa. Tidak ada data yang dihapus.')}
+     }
+     return oldNavigate.apply(this,arguments);
+   };
+   wrapped.__fuelDedupeV48=true;window.dayRideNavigate=wrapped;
+ }
+ document.addEventListener('DOMContentLoaded',()=>{
+   try{dedupe()}catch(e){console.warn('Pemeriksaan duplikat BBM ditunda:',e)}
+ });
+})();
+</script>
+
